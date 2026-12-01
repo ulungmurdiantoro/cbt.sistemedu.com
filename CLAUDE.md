@@ -316,6 +316,25 @@ Aturan di `Student\BaseExamController` (dipakai PG, Essay, Essay Migas):
 - Jendela sesi (`exam_sessions.start_time/end_time`) **tidak** dicek di server: `APP_TIMEZONE` default UTC
   sedangkan jam sesi diinput waktu lokal.
 
+**Bantuan peserta di halaman ujian** (tanpa beban server tambahan yang berarti):
+- **Ragu-ragu** PG & Esai: kolom `answers.ragu` / `answer_essays.ragu` (migrasi `2026_12_01_000001`), POST `student.exams.ragu` /
+  `student.essays.ragu` (JSON, ditolak 422 setelah ujian berakhir), `Composables/useRagu.js` + `Components/Exam/{RaguToggle,NavigatorLegend}`.
+  Hanya penanda navigasi (kuning), tidak memengaruhi nilai; modal Akhiri Ujian menyebut jumlahnya. Panel nomor soal digulir ke nomor
+  aktif saat halaman dimuat (`Support/examNavigator.js`, soal no. tinggi dari 100 tetap terlihat).
+- **Esai** menyimpan lewat XHR (`EssayController::answerQuestion` menjawab JSON bila `expectsJson`): tombol Simpan, otomatis saat pindah
+  soal / Akhiri (hanya bila berubah), dan saat waktu habis lalu ujian diakhiri otomatis (`ExamEndModals` prop `autoEnding`). **Tidak ada
+  autosave berkala ke server** (sengaja, beban server). Cadangan ketikan di **localStorage** (`Support/essayDraft.js`): kunci
+  `cbt-esai:{student}:{grade}:{essay}`, ditawarkan "Pulihkan ketikan?" (tetap harus disimpan lewat server), dihapus setelah tersimpan /
+  ujian diakhiri / logout, cadangan peserta lain dibuang saat layout dimuat (komputer bergantian), kedaluwarsa 12 jam. Esai Migas sama
+  (tanpa pindah soal). PG tidak berubah (jawaban langsung tersimpan per klik).
+- **Indikator koneksi** di layout Student (`Components/Student/ConnectionStatus.vue`, semua halaman ujian termasuk praktik): ping
+  `GET /student/ping` (tanpa query DB) tiap 2 menit + saat tab kembali aktif/online → Online / Koneksi terputus / Sesi login berakhir.
+  Ping juga **menjaga sesi** — peserta praktik berjam-jam di berkas lain sempat ter-logout karena `SESSION_LIFETIME` (120) habis.
+  `AuthStudent` menjawab **401 JSON** untuk permintaan XHR (bukan redirect ke login yang terbaca "berhasil" oleh axios).
+- **Pratinjau unggahan sendiri** di halaman tugas/praktik (`Components/Student/UploadedFileCard.vue` → `Components/FilePreview.vue`,
+  dipakai juga `TugasPreview` asesor/admin): `GET student.tugas.preview` (`?bagian=`), hanya berkas peserta itu, PDF/gambar/DOCX
+  (`AnswerFile::PREVIEW_MIME`). Unggah tugas via XHR menjawab JSON `{file: {name,size,uploaded_at,type,previewable}}`.
+
 **Jawaban esai (HTML dari Quill 2) dibersihkan saat disimpan**: cast `App\Casts\SanitizedHtml` pada
 `AnswerEssay::answer` → `App\Support\RichText::clean()` (HTMLPurifier). Jawaban ini dirender `v-html` di
 halaman asesor/admin dan `{!! !!}` di PDF laporan, jadi script, event handler, iframe, `javascript:` dan

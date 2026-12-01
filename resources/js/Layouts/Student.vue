@@ -8,7 +8,7 @@
                 <ul class="navbar-nav me-auto mb-2 mb-md-0">
                 </ul>
                 <form class="d-flex" v-if="$page.props.auth.student">
-                    <Link href="/logout" method="POST" class="btn btn-secondary shadow" as="button">LOGOUT</Link>
+                    <Link href="/logout" method="POST" class="btn btn-secondary shadow" as="button" @click="purgeAllDrafts">LOGOUT</Link>
                 </form>
             </div>
         </div>
@@ -16,18 +16,32 @@
     <div class="container">
         <slot />
     </div>
+    <ConnectionStatus v-if="$page.props.auth.student" />
 </template>
 
 <script>
 
     //import Link
     import { Link } from '@inertiajs/vue3';
+    import ConnectionStatus from '../Components/Student/ConnectionStatus.vue';
+    import { purgeOtherDrafts, purgeAllDrafts } from '../Support/essayDraft';
 
     export default {
 
         //register components
         components: {
-            Link
+            Link,
+            ConnectionStatus,
+        },
+
+        // Komputer ruang ujian dipakai bergantian: cadangan ketikan esai milik peserta lain dibuang
+        mounted() {
+            const id = this.$page.props.auth?.student?.id;
+            if (id) purgeOtherDrafts(id);
+        },
+
+        methods: {
+            purgeAllDrafts,
         },
 
     }

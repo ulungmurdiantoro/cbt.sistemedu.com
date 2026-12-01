@@ -162,8 +162,13 @@ class EssayController extends BaseExamController
     {
         $grade = $this->currentGrade((int) $request->exam_id, (int) $request->exam_session_id);
 
+        // Halaman esai menyimpan lewat XHR (JSON): simpan manual, simpan saat pindah soal, simpan saat waktu habis.
         if (!$this->acceptsAnswers($grade)) {
-            return redirect()->back()->with('error', 'Waktu ujian sudah habis atau ujian telah diakhiri.');
+            $message = 'Waktu ujian sudah habis atau ujian telah diakhiri.';
+
+            return $request->expectsJson()
+                ? response()->json(['message' => $message], 422)
+                : redirect()->back()->withErrors(['answer' => $message]);
         }
 
         $this->syncDuration($grade, $request->duration);
@@ -179,7 +184,41 @@ class EssayController extends BaseExamController
             $answer->save();
         }
 
+        if ($request->expectsJson()) {
+            return $answer
+                ? response()->json(['saved' => true])
+                : response()->json(['message' => 'Soal tidak ditemukan.'], 404);
+        }
+
         return redirect()->back();
+    }
+
+    /** Tandai / lepas "ragu-ragu" pada satu soal esai (JSON). Hanya penanda navigasi peserta, tidak memengaruhi nilai. */
+    public function toggleRagu(Request $request)
+    {
+        $request->validate([
+            'exam_id'         => ['required', 'integer'],
+            'exam_session_id' => ['required', 'integer'],
+            'essay_id'        => ['required', 'integer'],
+            'ragu'            => ['required', 'boolean'],
+        ]);
+
+        $grade = $this->currentGrade((int) $request->exam_id, (int) $request->exam_session_id);
+
+        if (! $this->acceptsAnswers($grade)) {
+            return response()->json(['message' => 'Waktu ujian sudah habis atau ujian telah diakhiri.'], 422);
+        }
+
+        $answer = AnswerEssay::where('exam_id', $grade->exam_id)
+            ->where('exam_session_id', $grade->exam_session_id)
+            ->where('student_id', $this->studentId())
+            ->where('essay_id', (int) $request->essay_id)
+            ->firstOrFail();
+
+        $answer->ragu = $request->boolean('ragu');
+        $answer->save();
+
+        return response()->json(['ragu' => $answer->ragu]);
     }
 
     public function endEssay(Request $request)

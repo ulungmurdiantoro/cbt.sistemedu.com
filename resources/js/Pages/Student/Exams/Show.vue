@@ -38,6 +38,8 @@
                                 </tr>
                             </tbody>
                         </table>
+                        <RaguToggle class="mt-2" :ragu="isRagu(question_active.question_id)" :saving="raguSaving"
+                            @toggle="toggleRagu(question_active.question_id)" />
                     </div>
                     <div v-else>
                         <div class="alert alert-danger border-0 shadow">
@@ -61,17 +63,19 @@
                 <div class="card-header text-center">
                     <div class="badge bg-success p-2">{{ question_answered }} / {{ all_questions.length }} soal dikerjakan</div>
                 </div>
-                <div class="card-body" style="height:330px;overflow-y:auto;">
+                <div ref="navigator" class="card-body" style="height:330px;overflow-y:auto;position:relative;">
                     <div v-for="(q, index) in all_questions" :key="index" style="width:20%;float:left;padding:5px;">
                         <button @click.prevent="clickQuestion(index)" class="btn btn-sm w-100"
                             :class="{
-                                'btn-gray-400':     index + 1 === page,
-                                'btn-info':         index + 1 !== page && q.answer != 0,
-                                'btn-outline-info': index + 1 !== page && q.answer == 0,
+                                'nav-active btn-gray-400': index + 1 === page,
+                                'btn-warning text-gray-800': index + 1 !== page && isRagu(q.question_id),
+                                'btn-info':         index + 1 !== page && !isRagu(q.question_id) && q.answer != 0,
+                                'btn-outline-info': index + 1 !== page && !isRagu(q.question_id) && q.answer == 0,
                             }"
                         >{{ index + 1 }}</button>
                     </div>
                 </div>
+                <NavigatorLegend :ragu-count="raguCount" />
                 <div class="card-footer">
                     <button @click="showEndModal = true" class="btn btn-danger btn-md border-0 shadow w-100">Akhiri Ujian</button>
                 </div>
@@ -84,6 +88,7 @@
         :time-up="timeUp"
         :answered="question_answered"
         :total="all_questions.length"
+        :ragu="raguCount"
         @confirm="endExam"
     />
 </template>
@@ -91,15 +96,19 @@
 <script>
 import LayoutStudent from '../../../Layouts/Student.vue'
 import { Head, router } from '@inertiajs/vue3'
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
+import { scrollNavigatorToActive } from '../../../Support/examNavigator'
 import VueCountdown from '@chenfengyuan/vue-countdown'
 import Swal from 'sweetalert2'
 import { useExamTimer } from '../../../Composables/useExamTimer'
 import ExamEndModals from '../../../Components/Exam/ExamEndModals.vue'
+import RaguToggle from '../../../Components/Exam/RaguToggle.vue'
+import NavigatorLegend from '../../../Components/Exam/NavigatorLegend.vue'
+import { useRagu } from '../../../Composables/useRagu'
 
 export default {
     layout: LayoutStudent,
-    components: { Head, VueCountdown, ExamEndModals },
+    components: { Head, VueCountdown, ExamEndModals, RaguToggle, NavigatorLegend },
     props: {
         id:                 Number,
         page:               Number,
@@ -121,6 +130,16 @@ export default {
 
         const showEndModal = ref(false)
         const timeUp       = ref(false)
+
+        // Soal bernomor besar (mis. 100 soal): panel nomor di kanan langsung digulir ke nomor soal yang sedang dibuka
+        const navigator = ref(null)
+        onMounted(() => scrollNavigatorToActive(navigator.value))
+
+        // Tanda ragu-ragu per soal (disimpan di server, hanya untuk navigasi peserta)
+        const { isRagu, raguCount, raguSaving, toggleRagu } = useRagu(
+            props.all_questions, 'question_id', '/student/exam-ragu',
+            () => ({ exam_id: props.exam_group.exam.id, exam_session_id: props.exam_group.exam_session.id }),
+        )
 
         function navigate(page) {
             saveDuration()
@@ -152,7 +171,8 @@ export default {
 
         return {
             options, duration, handleChangeDuration,
-            showEndModal, timeUp,
+            showEndModal, timeUp, navigator,
+            isRagu, raguCount, raguSaving, toggleRagu,
             prevPage, nextPage, clickQuestion, submitAnswer, endExam,
         }
     },

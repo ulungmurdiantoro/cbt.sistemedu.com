@@ -54,10 +54,7 @@ class StudentTaskController extends BaseExamController
                 'no_participant' => $student->no_participant,
                 'skema'          => $student->classroom?->title,
             ],
-            'existing_file' => $task ? [
-                'name'        => $task->original_filename,
-                'uploaded_at' => $task->uploaded_at,
-            ] : null,
+            'existing_file' => $task ? $this->fileProps($task) : null,
             'file_accept'   => AnswerFile::accept(),
             'file_max_mb'   => AnswerFile::maxUploadMb(),   // batas efektif (aplikasi & PHP server)
             'tugas'         => $tugas,
@@ -135,9 +132,40 @@ class StudentTaskController extends BaseExamController
             abort(403, $reason);
         }
 
-        StudentTask::storeUpload($this->studentId(), $sessionId, $request->file('file'), $bagian);
+        $task = StudentTask::storeUpload($this->studentId(), $sessionId, $request->file('file'), $bagian);
+
+        // Halaman tugas mengunggah lewat XHR → kembalikan data berkas (untuk pratinjau tanpa memuat ulang halaman)
+        if ($request->expectsJson()) {
+            return response()->json(['file' => $this->fileProps($task)]);
+        }
 
         return back()->with('success', 'Tugas berhasil diunggah.');
+    }
+
+    /**
+     * Pratinjau hasil unggahan peserta sendiri (PDF, gambar, DOCX) — untuk memastikan berkas yang diunggah benar.
+     * Tidak dibatasi waktu ujian: hanya membaca berkas milik peserta itu.
+     */
+    public function previewUpload(Request $request, int $exam_session_id)
+    {
+        $task = StudentTask::where('student_id', $this->studentId())
+            ->where('exam_session_id', $exam_session_id)
+            ->where('bagian', $request->integer('bagian', 1))
+            ->firstOrFail();
+
+        return AnswerFile::preview($task->file_path, $task->original_filename);
+    }
+
+    /** Berkas unggahan untuk halaman peserta: nama, ukuran, waktu, dan apakah bisa dipratinjau di browser. */
+    private function fileProps(StudentTask $task): array
+    {
+        return [
+            'name'        => $task->original_filename,
+            'size'        => $task->file_size,
+            'uploaded_at' => $task->uploaded_at,
+            'type'        => AnswerFile::extension($task->file_path),
+            'previewable' => AnswerFile::previewable($task->file_path),
+        ];
     }
 
     /** Bagian yang dibuka: ?bagian bila ada di sesi, selain itu bagian pertama yang belum selesai. */

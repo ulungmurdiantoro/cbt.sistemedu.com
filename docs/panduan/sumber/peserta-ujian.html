@@ -22,8 +22,8 @@
 
 <div class="note danger"><span class="t">Tiga hal terpenting</span>
     <ol style="margin-bottom:0">
-        <li><b>Esai: klik <span class="btn b-info">Simpan Jawaban</span> di setiap soal</b> sebelum pindah soal atau mengakhiri ujian.
-            Jawaban yang belum disimpan <b>hilang</b>.</li>
+        <li><b>Esai: klik <span class="btn b-info">Simpan Jawaban</span> setelah selesai mengetik setiap soal.</b>
+            Jawaban juga disimpan otomatis saat pindah soal dan saat waktu habis, tetapi pastikan label <span class="btn b-green">Tersimpan</span> muncul.</li>
         <li><b>Hanya satu ujian yang bisa berjalan.</b> Akhiri ujian yang sedang dikerjakan (atau unggah hasil praktik) sebelum memulai ujian lain.</li>
         <li><b>Waktu tidak bisa diulang.</b> Waktu berjalan sejak Anda menekan Mulai dan tetap berjalan walau halaman ditutup.</li>
     </ol>
@@ -96,9 +96,11 @@
     <li>Ganti jawaban dengan mengklik pilihan lain kapan saja sebelum ujian diakhiri.</li>
     <li>Pindah soal dengan <span class="btn b-gray">Selanjutnya</span> / <span class="btn b-gray">Sebelumnya</span> atau klik nomor di
         panel kanan. Nomor berwarna = sudah dijawab; penghitung di atas panel menunjukkan jumlah soal yang dikerjakan.</li>
+    <li>Belum yakin dengan jawaban? Klik <span class="btn b-amber">Ragu-ragu</span> di bawah pilihan jawaban. Nomor soal itu berwarna
+        <b>kuning</b> di panel kanan supaya mudah diperiksa lagi; klik sekali lagi untuk melepas tanda. Tanda ini tidak memengaruhi nilai.</li>
     <li>Sisa waktu tampil di kanan atas kartu soal.</li>
     <li>Setelah selesai, klik <span class="btn b-red">Akhiri Ujian</span>. Jendela konfirmasi memberi tahu bila masih ada soal yang belum
-        dijawab. Klik <span class="btn b-blue">Ya, Akhiri</span> untuk menyelesaikan.</li>
+        dijawab atau masih bertanda ragu-ragu. Klik <span class="btn b-blue">Ya, Akhiri</span> untuk menyelesaikan.</li>
 </ol>
 <div class="two">
     <figure><img src="../img/u06-pg-akhiri.jpg"><figcaption>Konfirmasi Akhiri Ujian</figcaption></figure>
@@ -108,13 +110,17 @@
 
 <h2><span class="no">6</span>Ujian Esai</h2>
 <p>Satu halaman per soal. Ketik jawaban di kotak editor (tersedia tebal, miring, garis bawah, perataan, judul, dan daftar).</p>
-<div class="note danger"><span class="t">Wajib: klik Simpan Jawaban di setiap soal</span>
+<div class="note danger"><span class="t">Klik Simpan Jawaban di setiap soal</span>
     <ul>
-        <li>Jawaban <b>tidak tersimpan otomatis</b>. Setelah selesai mengetik satu soal, klik <span class="btn b-info">Simpan Jawaban</span>.</li>
+        <li>Setelah selesai mengetik satu soal, klik <span class="btn b-info">Simpan Jawaban</span>.</li>
         <li>Perhatikan label di samping nomor soal: <span class="btn b-amber">Belum tersimpan</span> berarti ketikan belum dikirim ke server;
             <span class="btn b-green">Tersimpan</span> berarti aman.</li>
-        <li>Pindah soal, menutup halaman, atau mengakhiri ujian <b>sebelum menyimpan</b> membuat ketikan soal itu hilang.</li>
-        <li>Menjawab panjang? Simpan sesekali sambil mengetik — boleh menekan Simpan Jawaban berkali-kali, jawaban terakhir yang dipakai.</li>
+        <li>Saat Anda <b>pindah soal</b> atau <b>mengakhiri ujian</b>, ketikan yang belum disimpan dikirim otomatis. Bila gagal (mis. koneksi
+            putus), aplikasi memberi tahu dan menanyakan apakah tetap pindah.</li>
+        <li>Saat <b>waktu habis</b>, jawaban terakhir disimpan dan ujian diakhiri otomatis.</li>
+        <li>Ketikan juga dicadangkan di komputer Anda. Bila halaman tertutup sebelum menyimpan, saat soal dibuka lagi muncul pertanyaan
+            <i>Pulihkan ketikan?</i> — pilih <b>Ya, pulihkan</b>, lalu klik Simpan Jawaban. Cadangan ini dihapus setelah jawaban tersimpan atau saat logout.</li>
+        <li>Klik <span class="btn b-amber">Ragu-ragu</span> untuk menandai soal yang ingin diperiksa lagi (nomor berwarna kuning).</li>
     </ul></div>
 <figure><img src="../img/u08-esai-belum-simpan.jpg"><figcaption>Jawaban sudah diketik tetapi masih "Belum tersimpan"</figcaption></figure>
 <figure><img src="../img/u09-esai-tersimpan.jpg"><figcaption>Setelah klik Simpan Jawaban: muncul "Tersimpan!" dan nomor soal di panel kanan berwarna</figcaption></figure>
@@ -150,8 +156,10 @@
 <div class="step"><div class="n">4</div><div>
     <h3>Unggah hasil</h3>
     <p>Pilih file hasil (PDF, Office, gambar, ZIP/RAR; maks. 20 MB — banyak file? gabungkan dalam satu ZIP), lalu klik
-        <span class="btn b-green">Unggah Tugas</span>. Tunggu sampai muncul <b>"Tugas sudah diunggah"</b> beserta nama file dan waktunya.
-        Selama waktunya masih ada, file bisa diganti dengan <span class="btn b-green">Ganti Tugas</span>.</p>
+        <span class="btn b-green">Unggah Tugas</span>. Tunggu sampai muncul <b>"Hasil sudah diunggah"</b> beserta nama file, ukuran, dan waktunya.
+        Klik <span class="btn b-green">Lihat Pratinjau</span> untuk memastikan isi berkas sudah benar (PDF, gambar JPG/PNG, dan DOCX; berkas
+        ZIP/RAR/XLSX tidak bisa dipratinjau — periksa sebelum mengunggah). Selama waktunya masih ada, file bisa diganti dengan
+        <span class="btn b-green">Ganti Tugas</span>.</p>
     <figure><img src="../img/u12-praktik-diunggah.jpg"><figcaption>Hasil berhasil diunggah</figcaption></figure>
 </div></div>
 <div class="note warn"><span class="t">Perhatikan</span>
@@ -178,10 +186,17 @@
 <h2><span class="no">9</span>Waktu habis &amp; koneksi terputus</h2>
 <table>
     <tr><th style="width:42mm">Kejadian</th><th>Yang terjadi &amp; yang harus dilakukan</th></tr>
-    <tr><td class="k">Waktu PG/Esai habis</td><td>Muncul jendela <b>Waktu Habis!</b> — klik <b>Ya</b>. Jawaban yang <b>sudah tersimpan</b> tetap dinilai.</td></tr>
+    <tr><td class="k">Penanda koneksi</td><td>Di pojok kiri bawah setiap halaman ujian tampil <span class="btn b-green">Online</span>. Bila berubah menjadi
+        <b>Koneksi terputus</b> (merah), jangan tutup atau muat ulang halaman — tunggu sampai kembali Online. <b>Sesi login berakhir</b> (oranye):
+        login kembali dengan No. Peserta; jawaban yang sudah tersimpan tidak hilang.</td></tr>
+    <tr><td class="k">Waktu PG habis</td><td>Muncul jendela <b>Waktu Habis!</b> — klik <b>Ya</b>. Jawaban yang <b>sudah tersimpan</b> tetap dinilai.</td></tr>
+    <tr><td class="k">Waktu Esai habis</td><td>Jawaban terakhir disimpan dan ujian diakhiri <b>otomatis</b>. Bila gagal karena koneksi, jendela Waktu Habis
+        menampilkan pesannya — klik <b>Ya</b> untuk mencoba lagi.</td></tr>
     <tr><td class="k">Koneksi putus saat PG/Esai</td><td>Sambungkan lagi, login dengan No. Peserta, klik <b>Lanjut Kerjakan</b>. Jawaban tersimpan tetap ada dan sisa waktu dilanjutkan.
-        Ujian paling lambat ditutup <b>durasi + 30 menit</b> sejak Anda menekan Mulai Ujian. Ketikan esai yang belum disimpan saat koneksi putus tidak ikut tersimpan.</td></tr>
-    <tr><td class="k">Koneksi putus saat praktik</td><td>Waktu pengerjaan <b>tetap berjalan</b>. Teruskan pekerjaan di perangkat Anda, lalu login kembali dan unggah sebelum waktu unggah habis.</td></tr>
+        Ujian paling lambat ditutup <b>durasi + 30 menit</b> sejak Anda menekan Mulai Ujian. Ketikan esai yang belum tersimpan ditawarkan untuk dipulihkan
+        (<i>Pulihkan ketikan?</i>) bila Anda kembali di komputer yang sama.</td></tr>
+    <tr><td class="k">Koneksi putus saat praktik</td><td>Waktu pengerjaan <b>tetap berjalan</b>. Teruskan pekerjaan di perangkat Anda, lalu unggah sebelum waktu unggah habis.
+        <b>Biarkan tab ujian tetap terbuka</b> selama mengerjakan di aplikasi lain — tab itu menjaga login Anda tetap aktif.</td></tr>
     <tr><td class="k">Unggahan gagal</td><td>Periksa ukuran file (maks. 20 MB) dan koneksi, lalu ulangi. Bila tetap gagal, segera hubungi pengawas/panitia sebelum waktu habis.</td></tr>
     <tr><td class="k">Kendala teknis lain</td><td>Segera lapor ke pengawas ujian dengan menyebutkan No. Peserta, nama ujian, dan tangkapan layar pesan yang muncul.</td></tr>
 </table>
@@ -193,7 +208,8 @@
     <dt>Saya tidak sengaja menekan Akhiri Ujian.</dt>
     <dd>Ujian yang sudah diakhiri tidak bisa dibuka sendiri. Segera hubungi panitia.</dd>
     <dt>Saya lupa menyimpan jawaban esai.</dt>
-    <dd>Jawaban yang tidak disimpan tidak tercatat di server. Laporkan ke panitia secepatnya; panitia yang memutuskan tindak lanjutnya.</dd>
+    <dd>Jawaban disimpan otomatis saat pindah soal, saat mengakhiri ujian, dan saat waktu habis. Bila halaman tertutup sebelum itu, buka lagi soalnya
+        di komputer yang sama dan pilih <b>Ya, pulihkan</b>. Bila tetap hilang, laporkan ke panitia secepatnya.</dd>
     <dt>Bisakah login di dua perangkat?</dt>
     <dd>Hindari. Kerjakan dari satu perangkat agar jawaban dan waktu tidak saling menimpa.</dd>
     <dt>Kapan hasil keluar?</dt>

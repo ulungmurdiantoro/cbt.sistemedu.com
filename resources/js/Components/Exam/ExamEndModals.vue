@@ -23,6 +23,10 @@
             <i class="fa fa-check-circle"></i>
             Semua soal sudah dikerjakan ({{ total }} soal).
           </div>
+          <div v-if="ragu > 0" class="alert alert-warning border-0 mb-3">
+            <i class="fa fa-flag"></i>
+            Masih ada <strong>{{ ragu }}</strong> soal bertanda <strong>ragu-ragu</strong>. Periksa kembali sebelum mengakhiri ujian.
+          </div>
           Setelah mengakhiri ujian, Anda tidak dapat kembali ke ujian ini lagi. Yakin akan mengakhiri ujian?
         </div>
         <div class="modal-footer">
@@ -49,10 +53,15 @@
         <div class="modal-header">
           <h5 class="modal-title">Waktu Habis !</h5>
         </div>
-        <div class="modal-body">
-          Waktu ujian sudah berakhir!. Klik <strong>Ya</strong> untuk mengakhiri ujian.
+        <!-- Esai: jawaban terakhir disimpan lalu ujian diakhiri otomatis (autoEnding); tombol Ya = ulangi bila gagal -->
+        <div class="modal-body" v-if="autoEnding">
+          <i class="fa fa-spinner fa-spin me-2"></i> Waktu ujian sudah berakhir. Menyimpan jawaban terakhir dan mengakhiri ujian…
         </div>
-        <div class="modal-footer">
+        <div class="modal-body" v-else>
+          Waktu ujian sudah berakhir!. Klik <strong>Ya</strong> untuk mengakhiri ujian.
+          <div v-if="autoError" class="alert alert-danger border-0 mt-3 mb-0">{{ autoError }}</div>
+        </div>
+        <div class="modal-footer" v-if="!autoEnding">
           <button @click.prevent="$emit('confirm')" type="button" class="btn btn-primary">Ya</button>
         </div>
       </div>
@@ -68,6 +77,9 @@ export default {
     timeUp:     { type: Boolean, default: false }, // tampilkan modal waktu habis
     answered:   { type: Number, default: 0 },
     total:      { type: Number, default: 0 },
+    ragu:       { type: Number, default: 0 },      // jumlah soal bertanda ragu-ragu
+    autoEnding: { type: Boolean, default: false }, // waktu habis: sedang menyimpan & mengakhiri otomatis
+    autoError:  { type: String, default: '' },     // pesan bila pengakhiran otomatis gagal (mis. koneksi putus)
   },
   computed: {
     unanswered() {

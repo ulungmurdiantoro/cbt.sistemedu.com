@@ -58,10 +58,7 @@
                             <span v-if="!uploadedFile">Anda tidak mengunggah hasil.</span>
                             <template v-if="nextPart">Lanjutkan ke bagian {{ nextPart.bagian }}.</template>
                         </div>
-                        <div v-if="uploadedFile" class="alert alert-success border-0 shadow">
-                            <i class="fa fa-check-circle me-2"></i>
-                            Hasil yang diunggah: <strong>{{ uploadedFile.name }}</strong>
-                        </div>
+                        <UploadedFileCard v-if="uploadedFile" :file="uploadedFile" :url="previewUrl" label="Hasil yang diunggah" />
                         <Link v-if="nextPart" :href="`${page_url}?bagian=${nextPart.bagian}`" class="btn btn-primary border-0 shadow me-2">
                             Lanjut ke Bagian {{ nextPart.bagian }}<i class="fa fa-arrow-right ms-2"></i>
                         </Link>
@@ -123,11 +120,8 @@
                     </div>
 
                     <template v-if="showUploadForm">
-                    <div v-if="uploadedFile" class="alert alert-success border-0 shadow">
-                        <i class="fa fa-check-circle me-2"></i>
-                        Tugas sudah diunggah: <strong>{{ uploadedFile.name }}</strong>
-                        <div class="small text-muted" v-if="uploadedFile.uploaded_at">Diunggah pada {{ formatDateTime(uploadedFile.uploaded_at) }}</div>
-                    </div>
+                    <UploadedFileCard v-if="uploadedFile" :file="uploadedFile" :url="previewUrl"
+                        :label="tugas.praktik ? 'Hasil sudah diunggah' : 'Tugas sudah diunggah'" />
 
                     <div v-if="successMsg" class="alert alert-success border-0 shadow">{{ successMsg }}</div>
                     <div v-if="errorMsg" class="alert alert-danger border-0 shadow">{{ errorMsg }}</div>
@@ -172,6 +166,7 @@
     import axios from 'axios';
 
     import ExamInfoTable from '../../../Components/Student/ExamInfoTable.vue';
+    import UploadedFileCard from '../../../Components/Student/UploadedFileCard.vue';
 
     export default {
 
@@ -183,6 +178,7 @@
             Head,
             Link,
             ExamInfoTable,
+            UploadedFileCard,
         },
 
         //register props
@@ -253,6 +249,10 @@
             bagianQuery() {
                 return this.bagian > 1 ? `?bagian=${this.bagian}` : '';
             },
+            // Isi berkas unggahan peserta sendiri untuk pratinjau
+            previewUrl() {
+                return `/student/tugas/${this.exam_session.id}/hasil${this.bagianQuery}`;
+            },
             // Bagian berikutnya yang belum selesai (untuk tombol "Lanjut ke Bagian N")
             nextPart() {
                 return this.parts.find((p) => p.bagian > this.bagian && !p.done) ?? null;
@@ -311,11 +311,6 @@
                 }, 1000);
             },
 
-            // Tanggal dari server (ISO UTC, mis. 2026-11-23T02:01:31.000000Z) → waktu lokal perangkat peserta, senada TugasPreview
-            formatDateTime(value) {
-                const d = value ? new Date(value) : null;
-                return d && !isNaN(d) ? d.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) : '';
-            },
             formatSeconds(seconds) {
                 const s = Math.max(0, Math.round(seconds));
                 const h = Math.floor(s / 3600);
@@ -365,15 +360,21 @@
                     onUploadProgress: (evt) => {
                         this.progress = evt.total ? Math.round((evt.loaded * 100) / evt.total) : 0;
                     },
-                }).then(() => {
-                    this.successMsg = 'Tugas berhasil diunggah.';
-                    this.uploadedFile = { name: this.selectedFile.name, uploaded_at: new Date().toISOString() };
+                }).then(({ data }) => {
+                    if (!data?.file) throw { response: { status: 401 } };   // dialihkan (mis. sesi berakhir), bukan tersimpan
+                    this.successMsg = 'Tugas berhasil diunggah. Klik "Lihat Pratinjau" untuk memastikan isinya benar.';
+                    this.uploadedFile = data.file;
                     this.selectedFile = null;
                     if (this.$refs.fileInput) this.$refs.fileInput.value = '';
                 }).catch((err) => {
-                    this.errorMsg = err.response?.status === 413
+                    const status = err.response?.status;
+                    this.errorMsg = status === 413
                         ? `File melebihi batas unggah server (maks. ${this.file_max_mb} MB). Perkecil/kompres file, atau hubungi panitia.`
-                        : (err.response?.data?.errors?.file?.[0] ?? err.response?.data?.message ?? 'Gagal mengunggah tugas.');
+                        : status === 401 || status === 419
+                            ? 'Sesi login berakhir — file belum terunggah. Login kembali dengan No. Peserta Anda, lalu unggah lagi.'
+                            : !err.response
+                                ? 'Koneksi terputus — file belum terunggah. Periksa koneksi lalu unggah lagi.'
+                                : (err.response?.data?.errors?.file?.[0] ?? err.response?.data?.message ?? 'Gagal mengunggah tugas.');
                 }).finally(() => {
                     this.uploading = false;
                     if (this.timer.timed && this.timer.started && this.uploadRemaining <= 0) this.closed = true;

@@ -31,7 +31,7 @@
               </div>
             </div>
             <div class="text-end">
-              <VueCountdown :time="duration" @progress="handleChangeDuration" @end="timeUp = true" v-slot="{ hours, minutes, seconds }">
+              <VueCountdown :time="duration" @progress="handleChangeDuration" @end="onTimeUp" v-slot="{ hours, minutes, seconds }">
                 <span class="badge bg-info p-2" style="border-radius:12px;">
                   <i class="fa fa-clock"></i> {{ hours }} jam, {{ minutes }} menit, {{ seconds }} detik.
                 </span>
@@ -65,8 +65,11 @@
                   }"
                   style="min-height:300px;width:100%;border-radius:12px;"
                   @update:content="val => (answers[getEssayId(essayWrap)] = val)"
-                  @ready="disablePaste"
+                  @ready="quill => onEditorReady(essayWrap, quill)"
                 />
+                <div v-if="isDirty(getEssayId(essayWrap))" class="small text-muted mt-2">
+                  <i class="fa fa-laptop me-1"></i>Belum tersimpan — cadangan ketikan disimpan di komputer ini. Klik Simpan Jawaban.
+                </div>
                 <button
                   @click="submitAnswer(essayWrap)"
                   class="btn btn-md btn-info border-0 shadow mt-3 text-white"
@@ -151,14 +154,17 @@
     :time-up="timeUp"
     :answered="uploadDone ? 1 : 0"
     :total="1"
+    :auto-ending="autoEnding"
+    :auto-error="autoError"
     @confirm="endExam"
   />
 </template>
 
 <script>
 import LayoutStudent from '../../../Layouts/Student.vue'
-import { Head, router } from '@inertiajs/vue3'
-import { ref, computed, reactive } from 'vue'
+import { Head, router, usePage } from '@inertiajs/vue3'
+import { ref, computed, reactive, watch, onBeforeUnmount } from 'vue'
+import { readDraft, writeDraft, clearDraft, clearGradeDrafts, plainText } from '../../../Support/essayDraft'
 import VueCountdown from '@chenfengyuan/vue-countdown'
 import axios from 'axios'
 import Swal from 'sweetalert2'
@@ -218,27 +224,101 @@ export default {
       quill.root.addEventListener('paste', (e) => e.preventDefault())
     }
 
-    async function submitAnswer(essayWrap) {
+    // ── Cadangan ketikan di browser (soal uraian) — lihat Support/essayDraft ──
+    const studentId  = usePage().props.auth?.student?.id
+    const gradeId    = props.duration?.id
+    const uraianIds  = (props.all_essays || []).filter(getIsEssay).map(getEssayId)
+    const savedHtml  = reactive({})   // jawaban terakhir yang tersimpan di server (HTML editor)
+    uraianIds.forEach((id) => { savedHtml[id] = answers[id] || '' })
+    const isDirty    = (id) => uraianIds.includes(id) && (answers[id] || '') !== savedHtml[id] && plainText(answers[id]) !== ''
+    const dirtyIds   = () => uraianIds.filter(isDirty)
+
+    let readyCount = 0
+    function onEditorReady(essayWrap, quill) {
+      disablePaste(quill)
+      const id = getEssayId(essayWrap)
+      // Quill menormalkan HTML tersimpan → jadikan hasil normalisasi sebagai patokan "tersimpan"
+      quill.update()
+      if (savedHtml[id]) savedHtml[id] = answers[id]
+      if (++readyCount === uraianIds.length) offerDrafts()
+    }
+
+    async function offerDrafts() {
+      if (!studentId || !gradeId) return
+      const found = uraianIds
+        .map((id) => ({ id, d: readDraft(studentId, gradeId, id) }))
+        .filter(({ id, d }) => {
+          if (!d) return false
+          if (d.html === savedHtml[id] || plainText(d.html) === '') { clearDraft(studentId, gradeId, id); return false }
+          return true
+        })
+      if (!found.length) return
+      const res = await Swal.fire({
+        title: 'Pulihkan ketikan?',
+        html: `Ada ketikan jawaban yang <b>belum tersimpan</b> pada ${found.length} soal (cadangan di komputer ini).<br>Pulihkan ke kotak jawaban?`,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: 'Ya, pulihkan',
+        cancelButtonText: 'Tidak, buang',
+      })
+      found.forEach(({ id, d }) => {
+        if (res.isConfirmed) {
+          editors.value[id]?.setHTML(d.html)
+          answers[id] = editors.value[id]?.getHTML?.() ?? d.html
+        } else {
+          clearDraft(studentId, gradeId, id)
+        }
+      })
+    }
+
+    let draftTimer = null
+    watch(answers, () => {
+      if (!studentId || !gradeId || readyCount < uraianIds.length) return
+      clearTimeout(draftTimer)
+      draftTimer = setTimeout(() => {
+        uraianIds.forEach((id) => {
+          if (isDirty(id)) writeDraft(studentId, gradeId, id, answers[id])
+          else clearDraft(studentId, gradeId, id)
+        })
+      }, 800)
+    }, { deep: true })
+
+    async function submitAnswer(essayWrap, silent = false) {
       const essayId = getEssayId(essayWrap)
       if (!examId.value || !sessionId.value || !essayId) {
-        Swal.fire({ title: 'Error!', text: 'exam_id / exam_session_id / essay_id tidak valid.', icon: 'error' })
-        return
+        if (!silent) Swal.fire({ title: 'Error!', text: 'exam_id / exam_session_id / essay_id tidak valid.', icon: 'error' })
+        return false
       }
+      const answer = answers[essayId] || ''
       savingAnswer[essayId] = true
       savedAnswer[essayId]  = false
       try {
-        await axios.post('/student/essay-migas-answer-text', {
+        const { data } = await axios.post('/student/essay-migas-answer-text', {
           exam_id: examId.value, exam_session_id: sessionId.value,
           exam_group_id: props.id, essay_id: essayId,
-          answer: answers[essayId] || '', duration: duration.value,
+          answer, duration: duration.value,
         })
+        if (data?.success !== true) throw new Error('respons tidak dikenal')
         savedAnswer[essayId] = true
-        Swal.fire({ title: 'Tersimpan!', text: 'Jawaban berhasil disimpan.', icon: 'success', timer: 1500, showConfirmButton: false })
+        savedHtml[essayId]   = answer
+        clearDraft(studentId, gradeId, essayId)
+        if (!silent) Swal.fire({ title: 'Tersimpan!', text: 'Jawaban berhasil disimpan.', icon: 'success', timer: 1500, showConfirmButton: false })
+        return true
       } catch (error) {
-        Swal.fire({ title: 'Error!', text: error?.response?.data?.message || 'Gagal menyimpan jawaban.', icon: 'error' })
+        if (!silent) Swal.fire({ title: 'Error!', text: error?.response?.data?.message || 'Gagal menyimpan jawaban. Ketikan tetap tersimpan di komputer ini — periksa koneksi lalu coba lagi.', icon: 'error' })
+        return false
       } finally {
         savingAnswer[essayId] = false
       }
+    }
+
+    /** Simpan semua soal uraian yang belum tersimpan; true bila semuanya berhasil. */
+    async function saveAllDirty() {
+      let ok = true
+      for (const id of dirtyIds()) {
+        ok = (await submitAnswer({ essay_id: id }, true)) && ok
+      }
+      return ok
     }
 
     // ── Upload file ──────────────────────────────────────────────────────────
@@ -323,25 +403,79 @@ export default {
     // ── Modal & akhiri ───────────────────────────────────────────────────────
     const showEndModal = ref(false)
     const timeUp       = ref(false)
+    const autoEnding   = ref(false)
+    const autoError    = ref('')
 
-    function endExam() {
+    function postEnd() {
+      let ended = false
+      router.post('/student/essay-migas-end', {
+        exam_id: examId.value, exam_session_id: sessionId.value, exam_group_id: props.id,
+      }, {
+        onSuccess: () => {
+          ended = true
+          clearGradeDrafts(studentId, gradeId)
+          Swal.fire({ title: 'Ujian Selesai!', icon: 'success', showConfirmButton: false, timer: 4000 })
+        },
+        onFinish: () => {
+          autoEnding.value = false
+          if (!ended) autoError.value = 'Ujian gagal diakhiri — periksa koneksi, lalu klik Ya untuk mencoba lagi.'
+        },
+      })
+    }
+
+    async function endExam() {
       if (!examId.value || !sessionId.value) {
         Swal.fire({ title: 'Error!', text: 'exam_id / exam_session_id tidak valid.', icon: 'error' })
         return
       }
-      router.post('/student/essay-migas-end', {
-        exam_id: examId.value, exam_session_id: sessionId.value, exam_group_id: props.id,
-      })
-      Swal.fire({ title: 'Ujian Selesai!', icon: 'success', showConfirmButton: false, timer: 4000 })
+      if (timeUp.value) {
+        // Waktu habis: simpan jawaban uraian yang belum tersimpan tanpa bertanya, lalu akhiri
+        autoEnding.value = true
+        autoError.value  = ''
+        await saveAllDirty()
+        postEnd()
+        return
+      }
+      if (!(await saveAllDirty())) {
+        const res = await Swal.fire({
+          title: 'Jawaban belum tersimpan',
+          html: 'Sebagian jawaban <b>gagal disimpan ke server</b> (periksa koneksi).<br><br>Tetap akhiri ujian?',
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonText: 'Ya, akhiri',
+          cancelButtonText: 'Batal',
+        })
+        if (!res.isConfirmed) return
+      }
+      postEnd()
     }
+
+    // Waktu habis → simpan & akhiri otomatis
+    function onTimeUp() {
+      timeUp.value       = true
+      showEndModal.value = false
+      endExam()
+    }
+
+    // Peringatan bila halaman ditutup / dimuat ulang saat ada ketikan yang belum tersimpan
+    function beforeUnload(e) {
+      if (timeUp.value || !dirtyIds().length) return
+      e.preventDefault()
+      e.returnValue = ''
+    }
+    window.addEventListener('beforeunload', beforeUnload)
+    onBeforeUnmount(() => {
+      window.removeEventListener('beforeunload', beforeUnload)
+      clearTimeout(draftTimer)
+    })
 
     return {
       duration, handleChangeDuration,
       getIsEssay, getEssayId, hasEssayQuestion,
-      answers, savingAnswer, savedAnswer, setEditorRef, disablePaste, submitAnswer,
+      answers, savingAnswer, savedAnswer, setEditorRef, onEditorReady, isDirty, submitAnswer,
       selectedFile, uploading, uploadProgress, uploadedBytes, totalBytes,
       uploadDone, uploadError, uploadErrorDetail, uploadedFile, onFileChange, uploadAnswerFile, formatBytes,
-      showEndModal, timeUp, endExam,
+      showEndModal, timeUp, autoEnding, autoError, onTimeUp, endExam,
     }
   },
 }

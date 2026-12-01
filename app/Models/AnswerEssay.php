@@ -39,6 +39,7 @@ class AnswerEssay extends Model
             // Jawaban esai (HTML dari Quill) dirender v-html di halaman asesor & admin
             // serta di PDF laporan — dibersihkan saat disimpan untuk mencegah XSS.
             'answer' => SanitizedHtml::class,
+            'ragu'   => 'boolean',   // tanda ragu-ragu peserta (navigasi saja, tidak memengaruhi nilai)
         ];
     }
 

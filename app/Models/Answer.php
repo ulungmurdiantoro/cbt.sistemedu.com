@@ -26,6 +26,13 @@ class Answer extends Model
         'is_correct',
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'ragu' => 'boolean',   // tanda ragu-ragu peserta (navigasi saja, tidak memengaruhi nilai)
+        ];
+    }
+
     /**
      * question
      *

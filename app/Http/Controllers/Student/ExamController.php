@@ -194,6 +194,34 @@ class ExamController extends BaseExamController
         return redirect()->back();
     }
 
+    /** Tandai / lepas "ragu-ragu" pada satu soal (JSON). Hanya penanda navigasi peserta, tidak memengaruhi nilai. */
+    public function toggleRagu(Request $request)
+    {
+        $request->validate([
+            'exam_id'         => ['required', 'integer'],
+            'exam_session_id' => ['required', 'integer'],
+            'question_id'     => ['required', 'integer'],
+            'ragu'            => ['required', 'boolean'],
+        ]);
+
+        $grade = $this->currentGrade((int) $request->exam_id, (int) $request->exam_session_id);
+
+        if (! $this->acceptsAnswers($grade)) {
+            return response()->json(['message' => 'Waktu ujian sudah habis atau ujian telah diakhiri.'], 422);
+        }
+
+        $answer = Answer::where('exam_id', $grade->exam_id)
+            ->where('exam_session_id', $grade->exam_session_id)
+            ->where('student_id', $this->studentId())
+            ->where('question_id', (int) $request->question_id)
+            ->firstOrFail();
+
+        $answer->ragu = $request->boolean('ragu');
+        $answer->save();
+
+        return response()->json(['ragu' => $answer->ragu]);
+    }
+
     public function endExam(Request $request)
     {
         $grade = $this->currentGrade((int) $request->exam_id, (int) $request->exam_session_id);

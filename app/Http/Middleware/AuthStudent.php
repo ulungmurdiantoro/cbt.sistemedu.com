@@ -21,6 +21,12 @@ class AuthStudent
 
         //if not, redirect to login page
         if (!$student) {
+            // Permintaan XHR/JSON (simpan esai, ragu-ragu, unggah tugas, ping koneksi): 401, bukan redirect —
+            // redirect diikuti browser ke halaman login (HTML 200) sehingga terbaca "berhasil" oleh halaman ujian.
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'Sesi login berakhir. Silakan login kembali dengan No. Peserta Anda.'], 401);
+            }
+
             return redirect('/');
         }
 

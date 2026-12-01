@@ -289,7 +289,7 @@ class UjianPraktikTest extends TestCase
         $this->get("/student/tugas/{$session->id}/template")->assertOk()->assertDownload('Lembar Kerja GLP.docx');
         $this->post("/student/tugas/{$session->id}/mulai")->assertNotFound();
 
-        $this->uploadHasil($session)->assertRedirect()->assertSessionHasNoErrors();
+        $this->uploadHasil($session)->assertOk()->assertSessionHasNoErrors();
         $this->assertDatabaseHas('student_tasks', ['student_id' => $student->id, 'exam_session_id' => $session->id, 'original_filename' => 'hasil.pdf']);
     }
 
@@ -356,7 +356,7 @@ class UjianPraktikTest extends TestCase
             ->where('tugas.template_name', 'Lembar Kerja GLP.docx')
         );
         $this->get("/student/tugas/{$session->id}/template")->assertOk();
-        $this->uploadHasil($session)->assertRedirect()->assertSessionHasNoErrors();
+        $this->uploadHasil($session)->assertOk()->assertSessionHasNoErrors();
     }
 
     public function test_starting_again_or_changing_duration_does_not_move_deadline(): void
@@ -424,7 +424,7 @@ class UjianPraktikTest extends TestCase
         $this->actingAsStudent($student)->post("/student/tugas/{$session->id}/mulai");
         $this->travel(39)->minutes();                       // 30 menit pengerjaan + 9 menit dari 10 menit waktu unggah
 
-        $this->uploadHasil($session)->assertRedirect()->assertSessionHasNoErrors();
+        $this->uploadHasil($session)->assertOk()->assertSessionHasNoErrors();
         $this->assertDatabaseCount('student_tasks', 1);
     }
 
@@ -520,7 +520,7 @@ class UjianPraktikTest extends TestCase
 
         // Bagian 1
         $this->post("/student/tugas/{$session->id}/mulai")->assertRedirect("/student/praktik-confirmation/{$session->id}");
-        $this->uploadBagian($session, 1)->assertRedirect()->assertSessionHasNoErrors();
+        $this->uploadBagian($session, 1)->assertOk()->assertSessionHasNoErrors();
 
         // Bagian 2 belum selesai: ujian lain tetap terbuka, halaman tugas membuka bagian 2
         $this->get("/student/exam-confirmation/{$group->id}")->assertOk();
@@ -541,7 +541,7 @@ class UjianPraktikTest extends TestCase
         $this->post("/student/tugas/{$session->id}/mulai", ['bagian' => 2])->assertRedirect("/student/praktik-confirmation/{$session->id}?bagian=2");
         $this->get("/student/tugas/{$session->id}/template?bagian=2")->assertOk()
             ->assertDownload('Bahan Gambar.zip');
-        $this->uploadBagian($session, 2)->assertRedirect()->assertSessionHasNoErrors();
+        $this->uploadBagian($session, 2)->assertOk()->assertSessionHasNoErrors();
 
         // Waktu & unggahan tercatat per bagian
         $attempts = StudentPraktikAttempt::orderBy('bagian')->get();
@@ -573,7 +573,7 @@ class UjianPraktikTest extends TestCase
         $this->uploadBagian($session, 1)->assertForbidden();
 
         $this->post("/student/tugas/{$session->id}/mulai", ['bagian' => 2]);
-        $this->uploadBagian($session, 2)->assertRedirect()->assertSessionHasNoErrors();
+        $this->uploadBagian($session, 2)->assertOk()->assertSessionHasNoErrors();
 
         $this->get("/student/exam-confirmation/{$group->id}")->assertOk();
         $this->get('/student/dashboard')->assertInertia(fn (Assert $page) => $page
@@ -640,7 +640,7 @@ class UjianPraktikTest extends TestCase
         $this->assertSame([2], StudentPraktikAttempt::pluck('bagian')->all());
 
         // Bagian 2 diunggah → bagian 1 terbuka; memulainya menutup bagian 2
-        $this->uploadBagian($session, 2)->assertRedirect()->assertSessionHasNoErrors();
+        $this->uploadBagian($session, 2)->assertOk()->assertSessionHasNoErrors();
         $this->get('/student/dashboard')->assertInertia(fn (Assert $page) => $page->where('praktik_cards.0.locked', null));
         $this->get("/student/praktik-confirmation/{$session->id}?bagian=1")->assertInertia(fn (Assert $page) => $page
             ->where('timer.closes_parts', [2])
@@ -654,7 +654,7 @@ class UjianPraktikTest extends TestCase
             ->where('timer.closed', true)
             ->where('timer.closed_by_next', true)
         );
-        $this->uploadBagian($session, 1)->assertRedirect()->assertSessionHasNoErrors();
+        $this->uploadBagian($session, 1)->assertOk()->assertSessionHasNoErrors();
     }
     /** Satu ujian berjalan per sesi, lintas jenis: PG/Esai harus diakhiri (praktik: diunggah) sebelum ujian lain dimulai. */
     public function test_only_one_exam_runs_at_a_time_across_types(): void
@@ -691,7 +691,7 @@ class UjianPraktikTest extends TestCase
             ->assertSessionHas('error', 'Ujian Praktik/Keterampilan sedang berjalan. Unggah hasilnya terlebih dahulu sebelum mengerjakan ujian lain.');
 
         // Praktik diunggah → Esai bisa dimulai (diperingatkan dulu), dan memulainya menutup praktik
-        $this->uploadHasil($session)->assertRedirect()->assertSessionHasNoErrors();
+        $this->uploadHasil($session)->assertOk()->assertSessionHasNoErrors();
         $this->get("/student/essay-confirmation/{$esaiGroup->id}")->assertInertia(fn (Assert $page) => $page
             ->where('lock.blocked', null)
             ->where('lock.closes', [1])
@@ -743,8 +743,8 @@ class UjianPraktikTest extends TestCase
         $this->attachPraktik2($session, $classroom, 0);
 
         $this->actingAsStudent($student);
-        $this->uploadBagian($session, 1)->assertRedirect();
-        $this->uploadBagian($session, 2)->assertRedirect();
+        $this->uploadBagian($session, 1)->assertOk();
+        $this->uploadBagian($session, 2)->assertOk();
 
         $this->actingAs($this->admin());
         $this->get("/admin/results/{$session->id}")->assertInertia(fn (Assert $page) => $page

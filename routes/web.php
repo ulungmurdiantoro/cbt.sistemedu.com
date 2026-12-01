@@ -291,10 +291,15 @@ Route::prefix('student')->middleware('student')->group(function () {
 
     Route::get('/dashboard', App\Http\Controllers\Student\DashboardController::class)->name('student.dashboard');
 
+    // Indikator koneksi + menjaga sesi login tetap hidup selama halaman ujian terbuka (mis. peserta lama bekerja di
+    // berkas praktik tanpa menyentuh halaman → sesi SESSION_LIFETIME habis). Ringan: tanpa query database.
+    Route::get('/ping', fn () => response()->json(['ok' => true])->header('Cache-Control', 'no-store'))->name('student.ping');
+
     Route::get('/tugas/{exam_session_id}', [\App\Http\Controllers\Student\StudentTaskController::class, 'show'])->name('student.tugas.show');
     // Ujian Praktik/Keterampilan: URL senada exam-confirmation (sesi berujian praktik di /tugas/{sesi} dialihkan ke sini)
     Route::get('/praktik-confirmation/{exam_session_id}', [\App\Http\Controllers\Student\StudentTaskController::class, 'show'])->name('student.praktik.confirmation');
     Route::get('/tugas/{exam_session_id}/template', [\App\Http\Controllers\Student\StudentTaskController::class, 'template'])->name('student.tugas.template');
+    Route::get('/tugas/{exam_session_id}/hasil',    [\App\Http\Controllers\Student\StudentTaskController::class, 'previewUpload'])->name('student.tugas.preview');
     Route::post('/tugas/{exam_session_id}/mulai',   [\App\Http\Controllers\Student\StudentTaskController::class, 'start'])->name('student.tugas.start');
     Route::post('/tugas',                  [\App\Http\Controllers\Student\StudentTaskController::class, 'store'])->name('student.tugas.store');
 
@@ -304,6 +309,7 @@ Route::prefix('student')->middleware('student')->group(function () {
     Route::get('/exam/{id}/{page}',              [\App\Http\Controllers\Student\ExamController::class, 'show'])->name('student.exams.show');
     Route::put('/exam-duration/update/{grade_id}', [\App\Http\Controllers\Student\ExamController::class, 'updateDuration'])->name('student.exams.update_duration');
     Route::post('/exam-answer',                  [\App\Http\Controllers\Student\ExamController::class, 'answerQuestion'])->name('student.exams.answerQuestion');
+    Route::post('/exam-ragu',                    [\App\Http\Controllers\Student\ExamController::class, 'toggleRagu'])->name('student.exams.ragu');
     Route::post('/exam-end',                     [\App\Http\Controllers\Student\ExamController::class, 'endExam'])->name('student.exams.endExam');
     Route::get('/exam-result/{exam_group_id}',   [\App\Http\Controllers\Student\ExamController::class, 'resultExam'])->name('student.exams.resultExam');
 
@@ -313,6 +319,7 @@ Route::prefix('student')->middleware('student')->group(function () {
     Route::get('/essay/{id}/{page}',               [\App\Http\Controllers\Student\EssayController::class, 'show'])->name('student.essays.show');
     Route::put('/essay-duration/update/{grade_id}', [\App\Http\Controllers\Student\EssayController::class, 'updateDuration'])->name('student.essays.update_duration');
     Route::post('/essay-answer',                   [\App\Http\Controllers\Student\EssayController::class, 'answerQuestion'])->name('student.essays.answerQuestion');
+    Route::post('/essay-ragu',                     [\App\Http\Controllers\Student\EssayController::class, 'toggleRagu'])->name('student.essays.ragu');
     Route::post('/essay-end',                      [\App\Http\Controllers\Student\EssayController::class, 'endEssay'])->name('student.essays.endEssay');
     Route::get('/essay-result/{essay_group_id}',   [\App\Http\Controllers\Student\EssayController::class, 'resultEssay'])->name('student.essays.resultEssay');
 
