@@ -25,6 +25,7 @@ class DistributeResultsJob implements ShouldQueue
     {
         ParticipantResult::where('exam_session_id', $this->examSessionId)
             ->where('is_finalized', true)
+            ->where('keputusan', 'LULUS')   // peserta tidak lulus hanya menerima SP (tahap 1)
             ->whereNull('distributed_at')
             ->pluck('id')
             ->each(fn($id) => SendResultMailJob::dispatch($id));

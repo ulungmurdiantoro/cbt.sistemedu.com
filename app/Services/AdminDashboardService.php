@@ -75,7 +75,7 @@ class AdminDashboardService
         return $this->baseQuery()
             ->where('id', '>=', self::TRACK_FROM_SESSION_ID)
             ->where('end_time', '<=', now())
-            ->withCount(['participantResults as sent_count' => fn ($q) => $q->enrolled()->whereNotNull('distributed_at')])
+            ->withCount(['participantResults as sent_count' => fn ($q) => $q->enrolled()->documentsSent()])
             ->orderByDesc('end_time')
             ->get()->toBase()
             ->filter(fn (ExamSession $s) => $s->students_count > 0 && $s->sent_count < $s->students_count)
@@ -155,8 +155,9 @@ class AdminDashboardService
             ->selectRaw('SUM(CASE WHEN cert_manager_verified_at IS NOT NULL THEN 1 ELSE 0 END) AS ms')
             ->selectRaw('SUM(CASE WHEN is_finalized = 1 THEN 1 ELSE 0 END) AS final')
             ->selectRaw('SUM(CASE WHEN sp_distributed_at IS NOT NULL THEN 1 ELSE 0 END) AS sp')
-            ->selectRaw('SUM(CASE WHEN distributed_at IS NOT NULL THEN 1 ELSE 0 END) AS sent')
             ->first();
+        // Tuntas = SK & Sertifikat terkirim; peserta tidak lulus cukup SP (tidak menerima SK)
+        $sent = ParticipantResult::where('exam_session_id', $s->id)->enrolled()->documentsSent()->count();
 
         $tuk = $s->verifikasi_tuk
             ? TukVerification::where('exam_session_id', $s->id)->whereIn('student_id', $ids)
@@ -189,7 +190,7 @@ class AdminDashboardService
                 'ms'       => (int) ($results->ms ?? 0),
                 'final'    => (int) ($results->final ?? 0),
                 'sp'       => (int) ($results->sp ?? 0),
-                'sent'     => (int) ($results->sent ?? 0),
+                'sent'     => $sent,
             ],
         ];
     }

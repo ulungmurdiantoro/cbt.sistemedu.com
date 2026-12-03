@@ -42,11 +42,13 @@ class ResultController extends Controller
             // mengirimkannya (tahap 2) — bukan langsung begitu difinalisasi, supaya
             // masa koreksi SP (tahap 1) tidak bisa dilewati lewat URL langsung.
             ->whereNotNull('distributed_at')
+            ->whereNotNull('sk_number')
             ->whereHas('student', fn($q) => $q->where('participant_id', $participant->id))
             ->firstOrFail();
 
         // FR.AK.14 hanya berlaku untuk peserta yang LULUS (surat pernyataan
-        // pemegang sertifikat) — yang tidak lulus tetap bebas unduh SK-nya.
+        // pemegang sertifikat). Peserta tidak lulus kini hanya menerima SP; SK tidak lulus yang
+        // telanjur terkirim sebelum aturan itu tetap bisa diunduh.
         if ($result->keputusan === 'LULUS') {
             abort_unless($result->frAk14Completed(), 422, 'Selesaikan FR.AK.14 terlebih dahulu.');
         }

@@ -34,7 +34,7 @@ class ResultController extends Controller
             ->withCount([
                 'participantResults as reviewed_count'   => fn ($q) => $q->enrolled()->whereNotNull('manager_verified_at'),
                 'participantResults as sp_sent_count'    => fn ($q) => $q->enrolled()->whereNotNull('sp_distributed_at'),
-                'participantResults as final_sent_count' => fn ($q) => $q->enrolled()->whereNotNull('distributed_at'),
+                'participantResults as final_sent_count' => fn ($q) => $q->enrolled()->documentsSent(),
             ])
             // Waktu sekarang sebagai parameter (bukan NOW()) supaya jalan di MySQL & SQLite.
             ->orderByRaw('CASE WHEN end_time > ? THEN 0 ELSE 1 END ASC', [now()])
@@ -313,6 +313,7 @@ class ResultController extends Controller
         $result = ParticipantResult::where('exam_session_id', $examSession->id)
             ->where('student_id', $student->id)
             ->where('is_finalized', true)
+            ->whereNotNull('sk_number')   // peserta tidak lulus (finalisasi baru) tidak punya SK
             ->firstOrFail();
 
         $withKan  = request()->boolean('kan');
@@ -381,6 +382,7 @@ class ResultController extends Controller
         // diunduh ulang oleh peserta (bukan selalu default tanpa-KAN).
         ParticipantResult::where('exam_session_id', $examSession->id)
             ->where('is_finalized', true)
+            ->where('keputusan', 'LULUS')
             ->whereNull('distributed_at')
             ->update(['with_kan' => $withKan]);
 

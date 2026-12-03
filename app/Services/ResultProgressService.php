@@ -215,13 +215,21 @@ class ResultProgressService
             $steps['final'] = $this->step($r->is_finalized ? 'done' : 'pending', $r->finalized_at, $name($r->finalized_by),
                 $r->is_finalized ? ($r->keputusan === 'LULUS' ? 'Lulus' : 'Tidak Lulus') : null);
             $steps['sp']    = $this->step($r->sp_distributed_at ? 'done' : 'pending', $r->sp_distributed_at, note: $r->sp_number);
-            $steps['sk']    = $this->step($r->distributed_at ? 'done' : 'pending', $r->distributed_at, note: $r->sk_number);
+            // SK & sertifikat terbit bersama: tampilkan keduanya (sertifikat hanya untuk yang lulus)
+            $skNote = implode(' · ', array_filter([
+                $r->sk_number,
+                $r->sertifikat_number ? 'Sertifikat ' . $r->sertifikat_number : null,
+            ])) ?: null;
+            // Peserta tidak lulus hanya menerima SP — tahap SK tidak berlaku (kecuali SK lama yang telanjur terkirim)
+            $steps['sk']    = $r->is_finalized && $r->keputusan !== 'LULUS' && !$r->distributed_at
+                ? $this->step('na', note: 'Tidak lulus — hanya SP')
+                : $this->step($r->distributed_at ? 'done' : 'pending', $r->distributed_at, note: $skNote);
 
             $this->event($events, $r->manager_verified_at, 'Diverifikasi Pengambil Keputusan', $name($r->manager_verified_by));
             $this->event($events, $r->cert_manager_verified_at, 'Diverifikasi Manajer Sertifikasi', $name($r->cert_manager_verified_by));
             $this->event($events, $r->finalized_at, 'Difinalisasi', $name($r->finalized_by), $steps['final']['note']);
             $this->event($events, $r->sp_distributed_at, 'SP terkirim ke peserta', note: $r->sp_number);
-            $this->event($events, $r->distributed_at, 'SK & Sertifikat terkirim ke peserta', note: $r->sertifikat_number);
+            $this->event($events, $r->distributed_at, 'SK & Sertifikat terkirim ke peserta', note: $skNote);
             $this->event($events, $r->fr_ak_14_signed_at, 'FR.AK.14 ditandatangani peserta');
             $this->event($events, $r->materai_stamped_at, 'FR.AK.14 bermaterai');
 

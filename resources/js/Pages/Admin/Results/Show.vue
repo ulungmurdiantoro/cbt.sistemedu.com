@@ -38,7 +38,8 @@
             <button class="btn btn-outline-success border shadow fw-bolder" @click="distributeSp" :disabled="!hasFinalized">
                 <i class="fa fa-paper-plane me-1"></i> 1. Kirim SP
             </button>
-            <button class="btn btn-success border-0 shadow text-white fw-bolder" @click="distribute" :disabled="!hasFinalized">
+            <button class="btn btn-success border-0 shadow text-white fw-bolder" @click="distribute" :disabled="!hasFinalizedLulus"
+                title="SK & Sertifikat hanya untuk peserta LULUS — peserta tidak lulus cukup menerima SP">
                 <i class="fa fa-paper-plane me-1"></i> 2. Kirim SK &amp; Sertifikat
             </button>
         </BackBar>
@@ -108,7 +109,7 @@
             <template #meta>
                 Kode Batch: {{ exam_session.kode_batch }} &bull; {{ exam_session.start_time }} – {{ exam_session.end_time }}
                 <div>
-                    SP terkirim: {{ spSentCount }}/{{ finalizedCount }} &bull; SK/Sertifikat terkirim: {{ finalSentCount }}/{{ finalizedCount }}
+                    SP terkirim: {{ spSentCount }}/{{ finalizedCount }} &bull; SK/Sertifikat terkirim: {{ finalSentCount }}/{{ skCount }}
                     <template v-if="frAk14Rows.length">
                         &bull;
                         <template v-if="fr_ak_14_requires_materai">FR.AK.14 bermaterai: {{ frAk14StampedCount }}/{{ frAk14Rows.length }}</template>
@@ -426,8 +427,8 @@
                                     <span v-if="detail.sp_distributed_at" class="small text-success ms-1">terkirim</span>
                                 </td>
                             </tr>
-                            <tr>
-                                <td>SK<div class="small text-muted text-break">{{ detail.sk_number || '—' }}</div></td>
+                            <tr v-if="detail.sk_number">
+                                <td>SK<div class="small text-muted text-break">{{ detail.sk_number }}</div></td>
                                 <td>
                                     <a :href="`/admin/results/${exam_session.id}/download-sk/${detail.student_id}`" target="_blank" class="btn btn-sm btn-gray-100 border">Tanpa KAN</a>
                                     <a :href="`/admin/results/${exam_session.id}/download-sk/${detail.student_id}?kan=1`" target="_blank" class="btn btn-sm btn-gray-100 border ms-1">Dengan KAN</a>
@@ -510,7 +511,11 @@ export default {
         const hasFinalized    = computed(() => props.rows.some(r => r.is_finalized));
         const finalizedCount  = computed(() => props.rows.filter(r => r.is_finalized).length);
         const spSentCount     = computed(() => props.rows.filter(r => r.sp_distributed_at).length);
-        const finalSentCount  = computed(() => props.rows.filter(r => r.distributed_at).length);
+        // SK & Sertifikat hanya untuk peserta LULUS (yang tidak lulus cukup SP); SK lama yang telanjur terkirim tetap dihitung
+        const skRows          = computed(() => props.rows.filter(r => r.is_finalized && (r.keputusan === 'LULUS' || r.distributed_at)));
+        const skCount         = computed(() => skRows.value.length);
+        const finalSentCount  = computed(() => skRows.value.filter(r => r.distributed_at).length);
+        const hasFinalizedLulus = computed(() => props.rows.some(r => r.is_finalized && r.keputusan === 'LULUS'));
         // Bisa lebih dari satu kalau peserta difinalisasi bertahap oleh orang berbeda
         const decisionMakers  = computed(() => [...new Set(props.rows.filter(r => r.is_finalized && r.finalized_by_name).map(r => r.finalized_by_name))]);
 
@@ -681,7 +686,7 @@ export default {
             const belumSp = finalizedCount.value - spSentCount.value;
             Swal.fire({
                 title: 'Kirim SK & Sertifikat ke Peserta?',
-                html: 'SK dan Sertifikat akan dikirim ke email dan dashboard peserta yang sudah difinalisasi.'
+                html: 'SK dan Sertifikat akan dikirim ke email dan dashboard peserta <strong>LULUS</strong> yang sudah difinalisasi. Peserta tidak lulus hanya menerima SP.'
                     + (belumSp > 0 ? `<br><br><span class="text-warning"><i class="fa fa-exclamation-triangle"></i> ${belumSp} peserta belum dikirimi SP — pastikan sudah diberi kesempatan mengajukan revisi sebelum lanjut.</span>` : ''),
                 icon: 'question',
                 input: 'checkbox',
@@ -701,7 +706,7 @@ export default {
         };
 
         return {
-            hasFinalized, finalizedCount, spSentCount, finalSentCount, decisionMakers,
+            hasFinalized, hasFinalizedLulus, finalizedCount, spSentCount, finalSentCount, skCount, decisionMakers,
             frAk14Rows, frAk14StampedCount, frAk14SignedCount, frAk14Badge, formatDate,
             nilaiColor, fmt, pct, showWawancara, distributeSp, distribute,
             visibleSteps, stateText, stateIcon, stepTooltip, isAbsent, awaitsScore, praktikTooltip, summary, absentCount,

@@ -161,7 +161,9 @@ class SertifikasiReviewService
             foreach ($results as $result) {
                 // Peserta remidi masih memegang nomor dari finalisasi pertama —
                 // pakai ulang supaya nomor lama tidak hangus dan urutan tidak loncat.
-                $skNum = $result->sk_number ?: $this->numbering->nextSkNumber();
+                // SK hanya untuk peserta LULUS (yang tidak lulus cukup menerima SP) — nomor SK yang sudah
+                // dipegang dari finalisasi lama tetap disimpan supaya tidak hangus.
+                $skNum = $result->sk_number ?: ($result->keputusan === 'LULUS' ? $this->numbering->nextSkNumber() : null);
                 $spNum = $result->sp_number ?: $this->numbering->nextSpNumber();
 
                 $sertifikatNum = null;

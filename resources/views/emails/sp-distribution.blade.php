@@ -34,6 +34,7 @@
             <p><strong>Nomor SP:</strong> {{ $result->sp_number }}</p>
         </div>
 
+        @if ($result->keputusan === 'LULUS')
         <div class="notice">
             <strong>Mohon periksa kembali data pada dokumen ini</strong>, terutama penulisan nama Anda.
             Jika ada kesalahan ketik (typo) atau data lain yang perlu dikoreksi, segera hubungi LSP
@@ -42,6 +43,13 @@
         </div>
 
         <p>SK dan Sertifikat resmi akan menyusul dikirimkan terpisah setelah masa koreksi ini berakhir.</p>
+        @else
+        <div class="notice">
+            <strong>Mohon periksa kembali data pada dokumen ini</strong>, terutama penulisan nama Anda.
+            Jika ada kesalahan ketik (typo) atau data lain yang perlu dikoreksi, segera hubungi LSP
+            Edukasi Global Cendekia.
+        </div>
+        @endif
 
         <p>Mohon luangkan waktu untuk mengisi umpan balik asesmen kami:
             <a href="https://tinyurl.com/UmpanbalikAsesmen-Edukia">https://tinyurl.com/UmpanbalikAsesmen-Edukia</a></p>

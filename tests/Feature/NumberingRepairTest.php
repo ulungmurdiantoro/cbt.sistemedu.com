@@ -157,7 +157,8 @@ class NumberingRepairTest extends TestCase
             ParticipantResult::forceCreate([
                 'exam_session_id'     => $session->id,
                 'student_id'          => $student->id,
-                'keputusan'           => 'TIDAK_LULUS',
+                // LULUS: hanya peserta lulus yang mendapat nomor SK (tidak lulus hanya SP)
+                'keputusan'           => 'LULUS',
                 'manager_verified_at' => now(),
                 'cert_manager_verified_at' => now(),
                 // NP-002 peserta remidi: masih memegang nomor dari finalisasi pertama.

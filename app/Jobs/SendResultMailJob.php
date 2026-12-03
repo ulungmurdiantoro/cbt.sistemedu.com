@@ -30,7 +30,8 @@ class SendResultMailJob implements ShouldQueue
         $result = ParticipantResult::with(['student.participant', 'examSession'])
             ->find($this->participantResultId);
 
-        if (!$result || !$result->is_finalized) {
+        // SK & Sertifikat hanya untuk peserta LULUS — yang tidak lulus cukup menerima SP
+        if (!$result || !$result->is_finalized || $result->keputusan !== 'LULUS') {
             return;
         }
 

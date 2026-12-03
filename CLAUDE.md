@@ -282,6 +282,12 @@ Tugas 1 35% (1 KUK), Tugas 2 35% (2 KUK @17,5), Tugas 3 30% (3 KUK @10) = nilai 
 4. **Keputusan Sertifikasi** tetap atas nama & TTD Pengambil Keputusan: `keputusan_issued_by` diisi PK sesi saat finalisasi
    pertama (dibekukan — ganti penunjukan belakangan tidak mengubah dokumen terbit).
 
+5. **SK & Sertifikat hanya untuk peserta LULUS** — peserta TIDAK LULUS hanya menerima SP: finalisasi tidak memberi nomor SK
+   (nomor SK lama yang telanjur dipegang tetap disimpan), "2. Kirim SK & Sertifikat" (`DistributeResultsJob`/`SendResultMailJob`)
+   hanya LULUS, unduh SK butuh `sk_number`. Dokumen peserta tuntas = `ParticipantResult::documentsSent()` (SK terkirim, atau
+   tidak lulus + SP terkirim) — dipakai hitungan "terkirim" Pipeline dashboard & daftar Hasil Penilaian; tahap SK di progres = `na`.
+   SK tidak lulus yang terkirim sebelum aturan ini tetap bisa diunduh.
+
 Kedua portal memakai `Components/Sertifikasi/TinjauSertifikasi.vue` (`stage` pk|ms, `base` /manager|/manager-sertifikasi);
 route kedua portal sengaja sejajar supaya cukup ganti prefix. Remidi mereset kedua centang. Sesi lama di-backfill
 `pengambil_keputusan_id` dari `keputusan_issued_by` / centang PK terakhir (migrasi `2026_10_26_000002`); peserta yang

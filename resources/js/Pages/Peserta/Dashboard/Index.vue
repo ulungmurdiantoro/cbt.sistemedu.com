@@ -261,7 +261,7 @@
                                         <i class="fa fa-comment-dots me-1"></i> Isi Umpan Balik Asesmen
                                     </a>
                                 </div>
-                                <div class="small text-muted mt-2">
+                                <div v-if="app.result.keputusan === 'LULUS'" class="small text-muted mt-2">
                                     <i class="fa fa-info-circle me-1"></i>
                                     Mohon periksa data pada SP (terutama nama Anda). Segera hubungi LSP jika ada yang perlu
                                     dikoreksi — SK &amp; Sertifikat akan menyusul dikirimkan terpisah.

@@ -82,6 +82,28 @@ class ParticipantResult extends Model
         return $value === null ? null : preg_replace('/\s+/', '', $value);
     }
 
+    /**
+     * SK & Sertifikat (tahap 2 "Kirim SK & Sertifikat") hanya untuk peserta LULUS — peserta tidak lulus
+     * hanya menerima SP. Baris lama yang SK-nya sudah telanjur terkirim tetap ikut (distributed_at).
+     */
+    public function scopeNeedsSk(Builder $query): Builder
+    {
+        return $query->where(fn ($q) => $q->where('keputusan', 'LULUS')->orWhereNotNull('distributed_at'));
+    }
+
+    /**
+     * Dokumen hasil peserta sudah tuntas dikirim: SK & Sertifikat terkirim, atau — peserta tidak lulus
+     * yang sudah difinalisasi — SP terkirim (mereka tidak menerima SK). Dipakai hitungan "terkirim"
+     * Pipeline dashboard / daftar Hasil Penilaian.
+     */
+    public function scopeDocumentsSent(Builder $query): Builder
+    {
+        return $query->where(fn ($q) => $q->whereNotNull('distributed_at')
+            ->orWhere(fn ($q) => $q->where('is_finalized', true)
+                ->where(fn ($q) => $q->where('keputusan', '!=', 'LULUS')->orWhereNull('keputusan'))
+                ->whereNotNull('sp_distributed_at')));
+    }
+
     /** Baris yang sudah memegang nomor SK/SP resmi. */
     public function scopeNumbered(Builder $query): Builder
     {
