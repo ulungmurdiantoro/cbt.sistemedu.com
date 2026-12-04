@@ -544,6 +544,28 @@ Rubrik per skema (dipetakan lewat `classroom_id` produksi 3–28) ditanam per **
 
 ---
 
+## Analitik & Superset (ekspor saja — pengolah di repo terpisah `analitik-edukia`)
+
+Gudang analitik + Superset ada di repo terpisah **analitik-edukia** (lokal: `../analitik-edukia`, lihat README &
+CLAUDE.md di sana). Repo ini hanya menyediakan ekspornya; keduanya terhubung lewat folder ekspor saja.
+- **Ekspor:** `php artisan analitik:ekspor [--folder=] [--dengan-nama]` (`App\Services\Analitik\EksporAnalitikService`,
+  config `config/analitik.php`) menulis CSV ke `storage/app/private/analitik/ekspor` lalu `manifest.json` paling akhir
+  (berisi `versi_format`, `minhash_versi`, jumlah baris & **daftar kolom** per berkas). Kolom **didaftar satu per satu**
+  (whitelist). Tanpa NIK, email, HP, alamat, tanggal lahir (diganti `kelompok_usia`), TTD, teks esai, catatan bebas,
+  alasan kerjakan ulang, atau lokasi TUK bebas. Nama hanya dengan `--dengan-nama`. Kolom baru yang menyangkut data
+  pribadi = jangan diekspor. Aturan aplikasi dipakai ulang (`ParticipantResult::enrolled()`, `documentsSent()`,
+  `GradingScheme::forSession()`, `TRACK_FROM_SESSION_ID`), dan stempel waktu UTC dikonversi ke `analitik.zona_waktu`
+  (jam sesi tidak dikonversi). Terjadwal harian hanya bila `ANALITIK_EKSPOR_TERJADWAL=true`.
+- **Esai** hanya keluar sebagai `jumlah_kata` + sidik `App\Support\Analitik\MinHash` (128 hash, shingle 3 kata).
+- **Kontrak** dengan pengolah = `analitik_edukia/kontrak.py` di repo analitik-edukia, yang menolak ekspor bila versi
+  berbeda atau ada kolom yang dibutuhkannya hilang. Di sini daftar kolom dikunci konstanta `KOLOM` di
+  `tests/Feature/AnalitikEksporTest.php` (test gagal bila kolom berubah). Kolom/berkas baru → tambahkan di `KOLOM`
+  (aman). Ganti nama/hapus/ubah arti kolom → naikkan `EksporAnalitikService::VERSI_FORMAT` + perbarui `kontrak.py`,
+  rilis bersamaan. Ubah normalisasi/koefisien MinHash → naikkan `MinHash::VERSI` + `MINHASH_VERSI` di `kontrak.py`.
+- Test: `php artisan test --filter=AnalitikEkspor`.
+
+---
+
 ## Routes Baru
 
 ```php
