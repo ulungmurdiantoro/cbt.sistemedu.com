@@ -23,7 +23,8 @@ use Illuminate\Support\Str;
  * Pasang paket soal (hasil ekstraksi dokumen FR.IA.04/05/06) sebagai ujian BARU per skema — tanpa import Excel.
  *
  * Data: database/data/paket-soal/{versi}/{skema}.json (+ images/ untuk gambar soal PG).
- * Per skema dibuat: Pilihan Ganda, Esai (bila ada di data), dan Ujian Praktik/Keterampilan (panduan + template).
+ * Per skema dibuat: Pilihan Ganda, Esai, dan Ujian Praktik/Keterampilan (panduan + template) — masing-masing hanya bila
+ * ada di data (mis. LIM: hanya Ujian Keterampilan; ujian PG/Esai lamanya tetap dipakai).
  * Ujian & sesi lama tidak disentuh. Ujian dikenali lewat exams_code "exms-{versi}-{skema}-{pg|esai|praktik}",
  * jadi perintah aman dijalankan ulang: ujian yang sudah ada dilewati, template praktik yang belum ada dilengkapi.
  *
@@ -183,9 +184,10 @@ class PasangPaketSoal extends Command
             }
         }
 
+        // Paket boleh tanpa PG (mis. LIM: hanya Ujian Keterampilan), asal ada isinya.
         $pg = $data['pilihan_ganda'] ?? [];
-        if (!$pg) {
-            $problems[] = 'tidak ada soal pilihan ganda';
+        if (!$pg && empty($data['esai']) && empty($data['praktik'])) {
+            $problems[] = 'paket kosong: tidak ada soal pilihan ganda, esai, maupun ujian praktik';
         }
         $seen = [];
         foreach ($pg as $q) {
@@ -315,8 +317,10 @@ class PasangPaketSoal extends Command
         $pg = $data['pilihan_ganda'] ?? [];
         $images = collect($pg)->flatMap(fn ($q) => collect($q['blocks'])->pluck('image')->filter())->unique()->count();
         $durasi = $data['durasi'] ?? [];
-        $pgCell = count($pg) . ' soal' . ($images ? ", {$images} gambar" : '') . ' → '
-            . $this->status($classroom, $key, 'pg', self::TYPE_PG, $durasi['pg'] ?? null);
+        $pgCell = $pg
+            ? count($pg) . ' soal' . ($images ? ", {$images} gambar" : '') . ' → '
+                . $this->status($classroom, $key, 'pg', self::TYPE_PG, $durasi['pg'] ?? null)
+            : '— (tanpa PG)';
 
         $esaiCell = !empty($data['esai'])
             ? count($data['esai']) . ' soal → ' . $this->status($classroom, $key, 'esai', self::TYPE_ESAI, $durasi['esai'] ?? null)
@@ -461,25 +465,27 @@ class PasangPaketSoal extends Command
         $label = $this->label();
         $durasi = $data['durasi'] ?? [];
 
-        $this->installPart($key, 'pg', $classroom, self::TYPE_PG, $durasi['pg'] ?? null, "{$classroom->title} - Pilihan Ganda {$label}",
-            'Paket Soal ' . $label . ' — FR.IA.05 Pilihan Ganda (' . count($data['pilihan_ganda']) . ' soal).',
-            function (Exam $exam) use ($data) {
-                foreach ($data['pilihan_ganda'] as $q) {
-                    $options = array_pad(array_map(fn ($o) => e($o), $q['options']), 5, null);
-                    Question::create([
-                        'exam_id'  => $exam->id,
-                        'question' => $this->questionHtml($q),
-                        'option_1' => $options[0],
-                        'option_2' => $options[1],
-                        'option_3' => $options[2],
-                        'option_4' => $options[3],
-                        'option_5' => $options[4],
-                        'answer'   => $q['answer'],
-                    ]);
-                }
+        if (!empty($data['pilihan_ganda'])) {
+            $this->installPart($key, 'pg', $classroom, self::TYPE_PG, $durasi['pg'] ?? null, "{$classroom->title} - Pilihan Ganda {$label}",
+                'Paket Soal ' . $label . ' — FR.IA.05 Pilihan Ganda (' . count($data['pilihan_ganda']) . ' soal).',
+                function (Exam $exam) use ($data) {
+                    foreach ($data['pilihan_ganda'] as $q) {
+                        $options = array_pad(array_map(fn ($o) => e($o), $q['options']), 5, null);
+                        Question::create([
+                            'exam_id'  => $exam->id,
+                            'question' => $this->questionHtml($q),
+                            'option_1' => $options[0],
+                            'option_2' => $options[1],
+                            'option_3' => $options[2],
+                            'option_4' => $options[3],
+                            'option_5' => $options[4],
+                            'answer'   => $q['answer'],
+                        ]);
+                    }
 
-                return count($data['pilihan_ganda']);
-            });
+                    return count($data['pilihan_ganda']);
+                });
+        }
 
         if (!empty($data['esai'])) {
             $isEssay = Schema::hasColumn('essays', 'is_essay');
@@ -672,7 +678,7 @@ class PasangPaketSoal extends Command
     private function copyImages(array $data): void
     {
         $disk = Storage::disk('public');
-        foreach ($data['pilihan_ganda'] as $q) {
+        foreach ($data['pilihan_ganda'] ?? [] as $q) {
             foreach ($q['blocks'] as $b) {
                 if (!isset($b['image'])) {
                     continue;

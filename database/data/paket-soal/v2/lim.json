@@ -1,0 +1,235 @@
+{
+  "key": "lim",
+  "classroom_code": "LIM",
+  "nama": "Lead Implementer Standar Laboratorium ISO/IEC 17025:2017",
+  "sumber": {
+    "praktik": "Tugas Mandiri 2 - rev.docx + Tugas Mandiri 3 - rev.docx (digabung)"
+  },
+  "komposisi": {
+    "bobot_ujian_tulis": 70,
+    "proporsi_pg": 65,
+    "bobot_wawancara": 22.5,
+    "bobot_praktik_1": 7.5,
+    "bobot_praktik_2": 0,
+    "nilai_kelulusan": 60
+  },
+  "praktik": {
+    "template": "lim.zip",
+    "template_name": "Ujian Keterampilan V2 - Lead Implementer ISO-IEC 17025.zip",
+    "duration": 120,
+    "panduan": "Ujian Keterampilan — Lead Implementer Standar Laboratorium ISO/IEC 17025:2017\nDurasi 120 menit. Gabungan Tugas Mandiri 2 (pengendalian mutu hasil uji) dan Tugas Mandiri 3 (kertas kerja manajemen risiko).\n\n1. Unduh template (ZIP) berisi: Soal Ujian Keterampilan (DOCX) dan Lembar Kerja Asesi (XLSX).\n2. Bagian A — Pengendalian Mutu Hasil Uji (± 60 menit): kerjakan Soal A1–A4 di Lembar Kerja sheet A1-A2, A3, dan A4. Data soal sudah tersedia di sheet tersebut. Tuliskan rumus/langkah hitung dan kesimpulan. Untuk A3, buat grafik control chart di sheet A3.\n3. Bagian B — Manajemen Risiko Laboratorium (± 60 menit): baca kasus PT Nusantara Pangan Sejahtera, lalu isi sheet \"B Risiko\" berurutan B1 (identifikasi risiko), B2 (perbaikan), B3 (penilaian risiko dengan matriks di sheet Matriks Risiko), B4 (peningkatan).\n4. Simpan Lembar Kerja dengan nama: Nama_No Peserta_LIM.xlsx, lalu unggah kembali sebelum waktu habis. Satu berkas saja; bila ada berkas tambahan, gabungkan dalam satu ZIP.\n\nGunakan hanya data dalam soal. Bila memakai kriteria keberterimaan atau asumsi, tuliskan acuannya.",
+    "rubrik": "<p><strong>RUBRIK PENILAIAN</strong></p>\n<table><tr><th>Nilai</th><th>Label</th><th>Patokan umum</th></tr><tr><td>76-100</td><td>Sepenuhnya Kompeten</td><td>Semua poin kunci terpenuhi dengan benar.</td></tr><tr><td>51-75</td><td>Kompeten dengan Catatan</td><td>Semua gerbang kritis terpenuhi; kekurangan kecil pada poin non-kritis yang tidak mengubah hasil (pedoman: paling banyak sekitar ¼ poin kunci).</td></tr><tr><td>26-50</td><td>Belum Kompeten</td><td>Satu gerbang kritis gagal, ATAU kekurangan lebih banyak dari batas pita 51-75.</td></tr><tr><td>0-25</td><td>Belum Kompeten</td><td>Sebagian besar poin kunci salah atau tidak dikerjakan.</td></tr></table>\n<p><strong>Soal A1–A2 - Akurasi &amp; Presisi</strong></p><table><tr><td>Unit</td><td>SP.LIM.005.01 Menerapkan Siklus Do (validasi metode 7.2)</td></tr><tr><td>Sumber bukti</td><td>Lembar Kerja sheet \"A1-A2\"</td></tr><tr><td>Poin kunci</td><td>Rerata 8 ulangan dan % recovery terhadap nilai sertifikat CRM 0,52 mg/kg dihitung benar (±0,1%)<br>Kesimpulan akurasi dengan kriteria keberterimaan (80–110%)<br>SD dan %RSD dihitung benar<br>Kesimpulan presisi dengan acuan (2/3 CV Horwitz atau kriteria lain yang disebut dan beralasan)</td></tr><tr><td>Gerbang kritis</td><td>Recovery tidak dihitung dari rerata hasil ÷ nilai sertifikat (rumus salah) → nilai maksimal 50</td></tr></table><table><tr><th>Nilai</th><th>Deskriptor</th></tr><tr><td>76-100</td><td>Perhitungan dan kesimpulan akurasi serta presisi benar dengan acuan kriteria.</td></tr><tr><td>51-75</td><td>Gerbang kritis terpenuhi; kekurangan kecil, mis. salah pembulatan, atau kesimpulan tanpa menyebut acuan kriteria.</td></tr><tr><td>26-50</td><td>Gerbang kritis gagal, ATAU presisi tidak dihitung/disimpulkan.</td></tr><tr><td>0-25</td><td>Sebagian besar perhitungan kosong atau salah.</td></tr></table>\n<p><strong>Soal A3 - Control Chart CRM</strong></p><table><tr><td>Unit</td><td>SP.LIM.006.01 Menerapkan Siklus Check (jaminan validitas hasil 7.7)</td></tr><tr><td>Sumber bukti</td><td>Lembar Kerja sheet \"A3\" (tabel + grafik)</td></tr><tr><td>Poin kunci</td><td>Garis tengah = rerata 12 data; s dihitung benar<br>Batas peringatan ±2s dan batas kendali ±3s benar<br>Grafik memuat 12 titik berurutan waktu dan kelima garis<br>Evaluasi: semua titik terkendali, tidak ada tren/aturan yang dilanggar; rerata sesuai nilai sertifikat 523 ± 53 µg/L</td></tr><tr><td>Gerbang kritis</td><td>Batas kendali tidak dihitung dari data, atau grafik tidak dibuat → nilai maksimal 50</td></tr></table><table><tr><th>Nilai</th><th>Deskriptor</th></tr><tr><td>76-100</td><td>Batas, grafik, dan evaluasi benar dan lengkap.</td></tr><tr><td>51-75</td><td>Gerbang kritis terpenuhi; kekurangan kecil, mis. satu garis tidak digambar, label sumbu kurang, atau evaluasi tanpa pembanding nilai sertifikat.</td></tr><tr><td>26-50</td><td>Gerbang kritis gagal, ATAU evaluasi keadaan terkendali salah.</td></tr><tr><td>0-25</td><td>Sebagian besar tidak dikerjakan.</td></tr></table>\n<p><strong>Soal A4 - Evaluasi Uji Profisiensi (z-score)</strong></p><table><tr><td>Unit</td><td>SP.LIM.006.01 Menerapkan Siklus Check (uji profisiensi 7.7.2)</td></tr><tr><td>Sumber bukti</td><td>Lembar Kerja sheet \"A4\"</td></tr><tr><td>Poin kunci</td><td>Rumus z = (x − nilai acuan) ÷ SDPA<br>z ke-20 peserta benar (±0,01)<br>Kategori benar: |z| ≤ 2 memuaskan, 2 &lt; |z| &lt; 3 meragukan, |z| ≥ 3 tidak memuaskan<br>Outlier peserta 3; meragukan peserta 7, 11, 16, 19; inlier sisanya<br>Nilai tambah: mengenali kecenderungan z positif (kemungkinan bias/nilai acuan)</td></tr><tr><td>Gerbang kritis</td><td>Rumus z atau batas kategori kinerja salah → nilai maksimal 50</td></tr></table><table><tr><th>Nilai</th><th>Deskriptor</th></tr><tr><td>76-100</td><td>Seluruh z dan kategori benar, outlier dan peserta meragukan teridentifikasi.</td></tr><tr><td>51-75</td><td>Gerbang kritis terpenuhi; kekurangan kecil, mis. 1–3 z salah hitung tanpa mengubah kategori.</td></tr><tr><td>26-50</td><td>Gerbang kritis gagal, ATAU kategori beberapa peserta salah.</td></tr><tr><td>0-25</td><td>Sebagian besar tidak dikerjakan.</td></tr></table>\n<p><strong>Soal B1–B2 - Identifikasi Risiko &amp; Perbaikan</strong></p><table><tr><td>Unit</td><td>SP.LIM.004.01 Siklus Plan (8.5); SP.LIM.007.01 Siklus Act (7.10, 8.7)</td></tr><tr><td>Sumber bukti</td><td>Lembar Kerja sheet \"B Risiko\" kolom B1–B2</td></tr><tr><td>Poin kunci</td><td>Minimal 3 risiko pekerjaan tidak sesuai (7.10) yang relevan dengan kasus (volume sampel ekspor, udang beku/fillet ikan, alur incoming–in-process–finished goods)<br>Penyebab (hazard), pemilik proses, dan konsekuensi spesifik untuk setiap risiko<br>Perbaikan (8.7) menjawab penyebab: koreksi + tindakan korektif, termasuk evaluasi dampak terhadap hasil yang sudah dilaporkan</td></tr><tr><td>Gerbang kritis</td><td>Risiko tidak terkait pengujian laboratorium, ATAU tidak ada tindakan perbaikan → nilai maksimal 50</td></tr></table><table><tr><th>Nilai</th><th>Deskriptor</th></tr><tr><td>76-100</td><td>≥ 3 risiko relevan, lengkap kolomnya, perbaikan spesifik terhadap penyebab.</td></tr><tr><td>51-75</td><td>Gerbang kritis terpenuhi; kekurangan kecil, mis. hanya 2 risiko lengkap atau pemilik proses kurang tepat.</td></tr><tr><td>26-50</td><td>Gerbang kritis gagal, ATAU sebagian besar kolom tidak spesifik.</td></tr><tr><td>0-25</td><td>Sebagian besar kosong.</td></tr></table>\n<p><strong>Soal B3–B4 - Penilaian Risiko &amp; Peningkatan</strong></p><table><tr><td>Unit</td><td>SP.LIM.004.01 Siklus Plan (8.5); SP.LIM.007.01 Siklus Act (8.6)</td></tr><tr><td>Sumber bukti</td><td>Lembar Kerja sheet \"B Risiko\" kolom B3–B4</td></tr><tr><td>Poin kunci</td><td>Likelihood dan impact sesuai skala matriks risiko dan beralasan<br>Kategori = L × I dan sesuai batas kategori<br>Peningkatan (8.6) mencegah terulang (sistemik), bukan mengulang koreksi<br>Prioritas peningkatan sesuai kategori risiko (risiko tinggi didahulukan)</td></tr><tr><td>Gerbang kritis</td><td>Perhitungan L × I atau kategori salah terhadap nilai L dan I yang ditulis sendiri → nilai maksimal 50</td></tr></table><table><tr><th>Nilai</th><th>Deskriptor</th></tr><tr><td>76-100</td><td>Penilaian konsisten, kategori benar, peningkatan sistemik dan sesuai prioritas.</td></tr><tr><td>51-75</td><td>Gerbang kritis terpenuhi; kekurangan kecil, mis. satu peningkatan hanya berupa koreksi.</td></tr><tr><td>26-50</td><td>Gerbang kritis gagal, ATAU peningkatan tidak ada untuk sebagian besar risiko.</td></tr><tr><td>0-25</td><td>Sebagian besar kosong.</td></tr></table>\n<p><strong>KUNCI JAWABAN BAGIAN A</strong></p><table><tr><th>Soal</th><th>Jawaban acuan</th></tr><tr><td>A1</td><td>Rerata = 0,4963 mg/kg; % recovery = rerata ÷ 0,52 × 100 = 95,44% → dalam rentang keberterimaan 80–110% → akurat.</td></tr><tr><td>A2</td><td>SD = 0,0078 mg/kg; %RSD = 1,57%. CV Horwitz (C = 0,52 mg/kg) = 17,7%; 2/3 CV Horwitz = 11,8% → %RSD &lt; 2/3 CV Horwitz → presisi (keterulangan diterima).</td></tr><tr><td>A3</td><td>n = 12; rerata (CL) = 523,25 µg/L; s = 23,03; batas peringatan ±2s = 477,2–569,3; batas kendali ±3s = 454,2–592,3. Semua titik di dalam ±2s, tidak ada pola/tren yang melanggar aturan → terkendali. Rerata sesuai nilai sertifikat 523 ± 53 µg/L (bias 0,25 µg/L, 0,05%).</td></tr><tr><td>A4</td><td>z = (x − 415,32) ÷ 26,78. |z| ≤ 2 memuaskan (inlier); 2 &lt; |z| &lt; 3 meragukan (peringatan); |z| ≥ 3 tidak memuaskan (outlier). Outlier: peserta 3 (z = 3,23). Meragukan: peserta 7, 11, 16, 19. Lainnya memuaskan. Catatan nilai tambah: hampir semua z positif (rerata peserta ≈ 452 ppm) → kemungkinan bias sistematis atau nilai acuan formulasi perlu dikaji.</td></tr></table>\n<p><strong>Z-score per peserta (A4)</strong></p><table><tr><th>Peserta</th><th>Nilai</th><th>z</th><th>Kinerja</th></tr><tr><td>1</td><td>410,62</td><td>-0,18</td><td>Memuaskan</td></tr><tr><td>2</td><td>425,46</td><td>0,38</td><td>Memuaskan</td></tr><tr><td>3</td><td>501,69</td><td>3,23</td><td>Tidak memuaskan (outlier)</td></tr><tr><td>4</td><td>442,29</td><td>1,01</td><td>Memuaskan</td></tr><tr><td>5</td><td>439,36</td><td>0,90</td><td>Memuaskan</td></tr><tr><td>6</td><td>455,90</td><td>1,52</td><td>Memuaskan</td></tr><tr><td>7</td><td>475,97</td><td>2,26</td><td>Meragukan</td></tr><tr><td>8</td><td>455,14</td><td>1,49</td><td>Memuaskan</td></tr><tr><td>9</td><td>427,36</td><td>0,45</td><td>Memuaskan</td></tr><tr><td>10</td><td>429,45</td><td>0,53</td><td>Memuaskan</td></tr><tr><td>11</td><td>473,37</td><td>2,17</td><td>Meragukan</td></tr><tr><td>12</td><td>454,53</td><td>1,46</td><td>Memuaskan</td></tr><tr><td>13</td><td>467,25</td><td>1,94</td><td>Memuaskan</td></tr><tr><td>14</td><td>454,43</td><td>1,46</td><td>Memuaskan</td></tr><tr><td>15</td><td>428,75</td><td>0,50</td><td>Memuaskan</td></tr><tr><td>16</td><td>472,81</td><td>2,15</td><td>Meragukan</td></tr><tr><td>17</td><td>455,42</td><td>1,50</td><td>Memuaskan</td></tr><tr><td>18</td><td>468,34</td><td>1,98</td><td>Memuaskan</td></tr><tr><td>19</td><td>478,64</td><td>2,36</td><td>Meragukan</td></tr><tr><td>20</td><td>455,21</td><td>1,49</td><td>Memuaskan</td></tr></table>\n<p><strong>CONTOH JAWABAN BAGIAN B</strong> (jawaban lain diterima bila relevan dengan kasus dan konsisten)</p><table><tr><th>Pekerjaan tidak sesuai (7.10)</th><th>Penyebab</th><th>Pemilik</th><th>Konsekuensi</th><th>Perbaikan (8.7)</th><th>L</th><th>I</th><th>Kategori</th><th>Peningkatan (8.6)</th></tr><tr><td>Sampel tertukar / salah label saat penerimaan</td><td>Penerimaan manual, kode tidak unik, banyak sampel datang bersamaan</td><td>Petugas penerimaan sampel</td><td>Hasil uji salah atribusi; produk ekspor ditolak/klaim pelanggan</td><td>Hentikan pelaporan lot terdampak, telusuri &amp; uji ulang, tarik laporan yang salah, analisis akar masalah</td><td>4</td><td>4</td><td>16 Tinggi</td><td>Kode/barcode unik di LIMS, verifikasi ganda saat penerimaan, batas kapasitas harian</td></tr><tr><td>Suhu/holding time sampel udang beku terlampaui</td><td>Freezer penuh, antrean uji panjang</td><td>Penyelia laboratorium</td><td>Hasil mikrobiologi/histamin tidak valid; uji ulang, keterlambatan ekspor</td><td>Catat sebagai pekerjaan tidak sesuai, minta sampel pengganti, informasikan pelanggan</td><td>3</td><td>4</td><td>12 Tinggi</td><td>Pemantauan suhu otomatis + alarm, penjadwalan sampel, tambah kapasitas penyimpanan</td></tr><tr><td>Alat dipakai melewati jadwal kalibrasi/verifikasi</td><td>Jadwal padat, verifikasi antara terlewat</td><td>Manajer teknis / PJ alat</td><td>Hasil tidak tertelusur; laporan harus ditarik</td><td>Hentikan alat, evaluasi dampak hasil sejak verifikasi terakhir (7.10), kalibrasi ulang</td><td>3</td><td>4</td><td>12 Tinggi</td><td>Pengingat jadwal kalibrasi di sistem, alat cadangan, cek status sebelum dipakai</td></tr><tr><td>Kesalahan analisis karena analis kelelahan/belum kompeten</td><td>Lembur, penugasan analis yang belum diotorisasi</td><td>Manajer laboratorium</td><td>Hasil salah, QC gagal, uji ulang</td><td>Verifikasi ulang data, supervisi pekerjaan, uji ulang sampel terdampak</td><td>3</td><td>3</td><td>9 Sedang</td><td>Rotasi/penambahan personel, matriks kompetensi &amp; otorisasi, batas jam kerja</td></tr><tr><td>Kesalahan transkripsi/perhitungan dan laporan terlambat</td><td>Input manual, beban kerja tinggi</td><td>Penyelia / penanda tangan laporan</td><td>Laporan salah atau terlambat; keluhan pelanggan</td><td>Koreksi &amp; terbitkan amandemen laporan, informasikan pelanggan</td><td>4</td><td>3</td><td>12 Tinggi</td><td>Perhitungan di lembar kerja tervalidasi/LIMS, verifikasi data oleh orang kedua</td></tr></table>\n<p><strong>REKAPITULASI NILAI</strong></p><table><tr><th>Aspek</th><th>Bobot</th></tr><tr><td>Soal A1–A2 - Akurasi &amp; Presisi</td><td>20%</td></tr><tr><td>Soal A3 - Control Chart CRM</td><td>20%</td></tr><tr><td>Soal A4 - Evaluasi Uji Profisiensi (z-score)</td><td>20%</td></tr><tr><td>Soal B1–B2 - Identifikasi Risiko &amp; Perbaikan</td><td>20%</td></tr><tr><td>Soal B3–B4 - Penilaian Risiko &amp; Peningkatan</td><td>20%</td></tr><tr><td>Nilai (Jumlah Nilai × Bobot)</td><td>100%</td></tr></table>",
+    "aspek": [
+      {
+        "no": 1,
+        "nama": "Soal A1–A2 - Akurasi & Presisi",
+        "bobot": 20,
+        "sumber": "Lembar Kerja sheet \"A1-A2\"",
+        "poin_kunci": [
+          "Rerata 8 ulangan dan % recovery terhadap nilai sertifikat CRM 0,52 mg/kg dihitung benar (±0,1%)",
+          "Kesimpulan akurasi dengan kriteria keberterimaan (80–110%)",
+          "SD dan %RSD dihitung benar",
+          "Kesimpulan presisi dengan acuan (2/3 CV Horwitz atau kriteria lain yang disebut dan beralasan)"
+        ],
+        "gerbang": [
+          "Recovery tidak dihitung dari rerata hasil ÷ nilai sertifikat (rumus salah)"
+        ],
+        "maks_gerbang": 50,
+        "kriteria": [
+          {
+            "min": 76,
+            "max": 100,
+            "label": "Sepenuhnya Kompeten",
+            "deskripsi": "Perhitungan dan kesimpulan akurasi serta presisi benar dengan acuan kriteria."
+          },
+          {
+            "min": 51,
+            "max": 75,
+            "label": "Kompeten dengan Catatan",
+            "deskripsi": "Gerbang kritis terpenuhi; kekurangan kecil, mis. salah pembulatan, atau kesimpulan tanpa menyebut acuan kriteria."
+          },
+          {
+            "min": 26,
+            "max": 50,
+            "label": "Belum Kompeten",
+            "deskripsi": "Gerbang kritis gagal, ATAU presisi tidak dihitung/disimpulkan."
+          },
+          {
+            "min": 0,
+            "max": 25,
+            "label": "Belum Kompeten",
+            "deskripsi": "Sebagian besar perhitungan kosong atau salah."
+          }
+        ]
+      },
+      {
+        "no": 2,
+        "nama": "Soal A3 - Control Chart CRM",
+        "bobot": 20,
+        "sumber": "Lembar Kerja sheet \"A3\" (tabel + grafik)",
+        "poin_kunci": [
+          "Garis tengah = rerata 12 data; s dihitung benar",
+          "Batas peringatan ±2s dan batas kendali ±3s benar",
+          "Grafik memuat 12 titik berurutan waktu dan kelima garis",
+          "Evaluasi: semua titik terkendali, tidak ada tren/aturan yang dilanggar; rerata sesuai nilai sertifikat 523 ± 53 µg/L"
+        ],
+        "gerbang": [
+          "Batas kendali tidak dihitung dari data, atau grafik tidak dibuat"
+        ],
+        "maks_gerbang": 50,
+        "kriteria": [
+          {
+            "min": 76,
+            "max": 100,
+            "label": "Sepenuhnya Kompeten",
+            "deskripsi": "Batas, grafik, dan evaluasi benar dan lengkap."
+          },
+          {
+            "min": 51,
+            "max": 75,
+            "label": "Kompeten dengan Catatan",
+            "deskripsi": "Gerbang kritis terpenuhi; kekurangan kecil, mis. satu garis tidak digambar, label sumbu kurang, atau evaluasi tanpa pembanding nilai sertifikat."
+          },
+          {
+            "min": 26,
+            "max": 50,
+            "label": "Belum Kompeten",
+            "deskripsi": "Gerbang kritis gagal, ATAU evaluasi keadaan terkendali salah."
+          },
+          {
+            "min": 0,
+            "max": 25,
+            "label": "Belum Kompeten",
+            "deskripsi": "Sebagian besar tidak dikerjakan."
+          }
+        ]
+      },
+      {
+        "no": 3,
+        "nama": "Soal A4 - Evaluasi Uji Profisiensi (z-score)",
+        "bobot": 20,
+        "sumber": "Lembar Kerja sheet \"A4\"",
+        "poin_kunci": [
+          "Rumus z = (x − nilai acuan) ÷ SDPA",
+          "z ke-20 peserta benar (±0,01)",
+          "Kategori benar: |z| ≤ 2 memuaskan, 2 < |z| < 3 meragukan, |z| ≥ 3 tidak memuaskan",
+          "Outlier peserta 3; meragukan peserta 7, 11, 16, 19; inlier sisanya",
+          "Nilai tambah: mengenali kecenderungan z positif (kemungkinan bias/nilai acuan)"
+        ],
+        "gerbang": [
+          "Rumus z atau batas kategori kinerja salah"
+        ],
+        "maks_gerbang": 50,
+        "kriteria": [
+          {
+            "min": 76,
+            "max": 100,
+            "label": "Sepenuhnya Kompeten",
+            "deskripsi": "Seluruh z dan kategori benar, outlier dan peserta meragukan teridentifikasi."
+          },
+          {
+            "min": 51,
+            "max": 75,
+            "label": "Kompeten dengan Catatan",
+            "deskripsi": "Gerbang kritis terpenuhi; kekurangan kecil, mis. 1–3 z salah hitung tanpa mengubah kategori."
+          },
+          {
+            "min": 26,
+            "max": 50,
+            "label": "Belum Kompeten",
+            "deskripsi": "Gerbang kritis gagal, ATAU kategori beberapa peserta salah."
+          },
+          {
+            "min": 0,
+            "max": 25,
+            "label": "Belum Kompeten",
+            "deskripsi": "Sebagian besar tidak dikerjakan."
+          }
+        ]
+      },
+      {
+        "no": 4,
+        "nama": "Soal B1–B2 - Identifikasi Risiko & Perbaikan",
+        "bobot": 20,
+        "sumber": "Lembar Kerja sheet \"B Risiko\" kolom B1–B2",
+        "poin_kunci": [
+          "Minimal 3 risiko pekerjaan tidak sesuai (7.10) yang relevan dengan kasus (volume sampel ekspor, udang beku/fillet ikan, alur incoming–in-process–finished goods)",
+          "Penyebab (hazard), pemilik proses, dan konsekuensi spesifik untuk setiap risiko",
+          "Perbaikan (8.7) menjawab penyebab: koreksi + tindakan korektif, termasuk evaluasi dampak terhadap hasil yang sudah dilaporkan"
+        ],
+        "gerbang": [
+          "Risiko tidak terkait pengujian laboratorium, ATAU tidak ada tindakan perbaikan"
+        ],
+        "maks_gerbang": 50,
+        "kriteria": [
+          {
+            "min": 76,
+            "max": 100,
+            "label": "Sepenuhnya Kompeten",
+            "deskripsi": "≥ 3 risiko relevan, lengkap kolomnya, perbaikan spesifik terhadap penyebab."
+          },
+          {
+            "min": 51,
+            "max": 75,
+            "label": "Kompeten dengan Catatan",
+            "deskripsi": "Gerbang kritis terpenuhi; kekurangan kecil, mis. hanya 2 risiko lengkap atau pemilik proses kurang tepat."
+          },
+          {
+            "min": 26,
+            "max": 50,
+            "label": "Belum Kompeten",
+            "deskripsi": "Gerbang kritis gagal, ATAU sebagian besar kolom tidak spesifik."
+          },
+          {
+            "min": 0,
+            "max": 25,
+            "label": "Belum Kompeten",
+            "deskripsi": "Sebagian besar kosong."
+          }
+        ]
+      },
+      {
+        "no": 5,
+        "nama": "Soal B3–B4 - Penilaian Risiko & Peningkatan",
+        "bobot": 20,
+        "sumber": "Lembar Kerja sheet \"B Risiko\" kolom B3–B4",
+        "poin_kunci": [
+          "Likelihood dan impact sesuai skala matriks risiko dan beralasan",
+          "Kategori = L × I dan sesuai batas kategori",
+          "Peningkatan (8.6) mencegah terulang (sistemik), bukan mengulang koreksi",
+          "Prioritas peningkatan sesuai kategori risiko (risiko tinggi didahulukan)"
+        ],
+        "gerbang": [
+          "Perhitungan L × I atau kategori salah terhadap nilai L dan I yang ditulis sendiri"
+        ],
+        "maks_gerbang": 50,
+        "kriteria": [
+          {
+            "min": 76,
+            "max": 100,
+            "label": "Sepenuhnya Kompeten",
+            "deskripsi": "Penilaian konsisten, kategori benar, peningkatan sistemik dan sesuai prioritas."
+          },
+          {
+            "min": 51,
+            "max": 75,
+            "label": "Kompeten dengan Catatan",
+            "deskripsi": "Gerbang kritis terpenuhi; kekurangan kecil, mis. satu peningkatan hanya berupa koreksi."
+          },
+          {
+            "min": 26,
+            "max": 50,
+            "label": "Belum Kompeten",
+            "deskripsi": "Gerbang kritis gagal, ATAU peningkatan tidak ada untuk sebagian besar risiko."
+          },
+          {
+            "min": 0,
+            "max": 25,
+            "label": "Belum Kompeten",
+            "deskripsi": "Sebagian besar kosong."
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -463,6 +463,11 @@ FR.IA.05/06/04 sebagai ujian **baru** per skema: "{judul kelas} - Pilihan Ganda 
   utama = Kobelco SL6000; ESG rubrik + tabel "Rentang acuan Tugas 2" (dari ESG V2 G.2) menggantikan rujukan "Bagian G".
   Gambar soal disalin ke disk public dan dirujuk `/storage/paket-soal/{versi}/…` (kolom `questions.question` TEXT —
   jangan simpan gambar base64). Skema tanpa `esai` (Lifting V2) tidak dibuatkan ujian esai.
+  Paket juga boleh **tanpa `pilihan_ganda`** (asal ada esai/praktik): **LIM** (Lead Implementer ISO/IEC 17025, kunci `lim`) = hanya
+  Ujian Keterampilan V2 — gabungan "Tugas Mandiri 2 - rev" (Bagian A: akurasi/presisi CRM Cd, control chart CRM Pb, z-score UP) +
+  "Tugas Mandiri 3 - rev" (Bagian B: kertas kerja risiko 7.10/8.7/8.5/8.6, kasus lab QC udang beku), 120 mnt, 5 aspek @20% bergerbang;
+  template `lim.zip` = Soal DOCX + Lembar Kerja XLSX; dokumen asesor `FR.IA.04 Ujian Keterampilan - LIM-V1.docx` (root repo).
+  Ujian PG/Esai LIM lama tetap dipakai; komposisi disamakan HSE/ESG/CLO (7 Des 2026, sesi LIM lama #36/42/64/67/73 dibekukan).
 - Ujian dikenali lewat `exams_code` `exms-{versi}-{skema}-{pg|esai|praktik}` → aman dijalankan ulang (yang sudah ada
   dilewati). Durasi/acak mencontoh ujian sejenis terakhir di kelas itu (bawaan 120 menit). Ujian/sesi lama tidak disentuh.
 - Template Ujian Praktik (Lifting ±34 MB, di atas batas upload) **tidak** ada di git: dibaca dari

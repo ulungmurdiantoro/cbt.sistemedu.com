@@ -316,6 +316,38 @@ class PaketSoalTest extends TestCase
             ->orderBy('id')->skip(19)->value('option_4'));
     }
 
+    public function test_lim_hanya_ujian_keterampilan_tugas_mandiri_2_dan_3(): void
+    {
+        $lim = $this->makeClassroom('LIM');
+        File::put("{$this->templates}/lim.zip", 'isi lim.zip');
+
+        $this->pasang(['--skema' => ['lim'], '--dry-run' => true])
+            ->expectsOutputToContain('— (tanpa PG)')
+            ->assertSuccessful();
+        $this->pasang(['--skema' => ['lim']])->assertSuccessful();
+
+        // Paket tanpa PG/Esai: hanya ujian keterampilan yang dibuat, ujian PG/Esai lama skema tetap dipakai
+        $this->assertNull(Exam::where('exams_code', 'exms-v2-lim-pg')->first());
+        $this->assertNull(Exam::where('exams_code', 'exms-v2-lim-esai')->first());
+        $praktik = Exam::where('exams_code', 'exms-v2-lim-praktik')->firstOrFail();
+        $this->assertSame($lim->id, $praktik->classroom_id);
+        $this->assertSame(120, (int) $praktik->duration);
+        $this->assertSame('isi lim.zip', Storage::disk('private')->get($praktik->praktik_template_path));
+        // Bagian A (Tugas Mandiri 2) A1–A4 + Bagian B (Tugas Mandiri 3), 5 aspek @20% bergerbang
+        $this->assertSame([20, 20, 20, 20, 20], array_column($praktik->praktik_aspek, 'bobot'));
+        $this->assertSame([76, 51, 26, 0], array_column($praktik->praktik_aspek[0]['kriteria'], 'min'));
+        $this->assertSame(50, $praktik->praktik_aspek[2]['maks_gerbang']);
+        $this->assertStringContainsString('Tugas Mandiri 2', $praktik->praktik_panduan);
+        $this->assertStringContainsString('PT Nusantara Pangan Sejahtera', $praktik->praktik_panduan);
+        $this->assertStringNotContainsStringIgnoringCase('kunci jawaban', $praktik->praktik_panduan);
+        $this->assertStringContainsString('95,44', $praktik->praktik_rubrik);
+
+        // Komposisi disamakan dengan HSE/ESG/CLO
+        $scheme = \App\Models\GradingScheme::where('classroom_id', $lim->id)->firstOrFail();
+        $this->assertSame([70.0, 22.5, 7.5, 60.0], [(float) $scheme->bobot_ujian_tulis, (float) $scheme->bobot_wawancara,
+            (float) $scheme->bobot_praktik_1, (float) $scheme->nilai_kelulusan]);
+    }
+
     public function test_kelas_dengan_kode_lama_atau_kode_lain_tetap_ditemukan(): void
     {
         // Database produksi: Food Safety masih FSI, ISO 17025 masih ISL, Panelis memakai kode lain
@@ -653,6 +685,12 @@ class PaketSoalTest extends TestCase
                 ->assertFailed();
 
             $this->assertSame(0, Exam::count());
+
+            // Paket tanpa PG, esai, maupun praktik ditolak
+            File::put("{$dir}/esg.json", json_encode(['classroom_code' => 'ESG']));
+            $this->artisan('paket-soal:pasang', ['versi' => $versi, '--force' => true])
+                ->expectsOutputToContain('paket kosong')
+                ->assertFailed();
         } finally {
             File::deleteDirectory($dir);
         }
