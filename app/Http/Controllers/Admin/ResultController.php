@@ -219,14 +219,7 @@ class ResultController extends Controller
      */
     public function downloadHasilUjian(ExamSession $examSession, \App\Services\ExamResultsArchiveService $archive)
     {
-        @set_time_limit(600);
-        // ±1 detik & ±40 MB per PDF peserta (mPDF) — naikkan batas memori hanya untuk unduhan ini
-        $limit = (string) ini_get('memory_limit');
-        $bytes = $limit === '-1' ? PHP_INT_MAX
-            : (int) $limit * match (strtoupper(substr($limit, -1))) { 'G' => 1 << 30, 'M' => 1 << 20, 'K' => 1 << 10, default => 1 };
-        if ($bytes < 512 << 20) {
-            @ini_set('memory_limit', '512M');
-        }
+        $this->allowLongPdfJob();
 
         $only = request()->filled('peserta') ? [request()->integer('peserta')] : null;
         abort_if($only && ! ExamSession::activeStudentIds($examSession->id)->contains($only[0]), 404, 'Peserta tidak terdaftar di sesi ini.');
@@ -240,6 +233,33 @@ class ResultController extends Controller
         }
 
         return response()->download($path, $name, ['Content-Type' => 'application/zip'])->deleteFileAfterSend();
+    }
+
+    /**
+     * ZIP SK & Sertifikat seluruh peserta sesi (folder SK/ dan Sertifikat/). ?kan=1 / ?kan=0 = paksa dengan / tanpa
+     * logo KAN; tanpa parameter = varian yang dikirim ke tiap peserta (with_kan).
+     */
+    public function downloadSkSertifikat(ExamSession $examSession, \App\Services\SkSertifikatArchiveService $archive)
+    {
+        $this->allowLongPdfJob();
+
+        $withKan = request()->has('kan') ? request()->boolean('kan') : null;
+        $path    = $archive->build($examSession, $withKan);
+
+        return response()->download($path, \App\Services\SkSertifikatArchiveService::fileName($examSession, $withKan),
+            ['Content-Type' => 'application/zip'])->deleteFileAfterSend();
+    }
+
+    /** ZIP berisi banyak PDF (mPDF ±1 dtk & ±40 MB per dokumen) — longgarkan waktu & memori hanya untuk unduhan ini. */
+    private function allowLongPdfJob(): void
+    {
+        @set_time_limit(600);
+        $limit = (string) ini_get('memory_limit');
+        $bytes = $limit === '-1' ? PHP_INT_MAX
+            : (int) $limit * match (strtoupper(substr($limit, -1))) { 'G' => 1 << 30, 'M' => 1 << 20, 'K' => 1 << 10, default => 1 };
+        if ($bytes < 512 << 20) {
+            @ini_set('memory_limit', '512M');
+        }
     }
 
     /** Pratinjau tugas peserta di tab baru — sama dengan portal asesor, tanpa cek penugasan. */

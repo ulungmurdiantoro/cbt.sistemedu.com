@@ -33,6 +33,26 @@
                             <div class="small text-muted ms-4">PG, Esai &amp; Praktik semua peserta</div>
                         </a>
                     </li>
+                    <template v-if="hasFinalizedLulus">
+                        <li><hr class="dropdown-divider"></li>
+                        <li><h6 class="dropdown-header">SK &amp; Sertifikat semua peserta (ZIP)</h6></li>
+                        <li>
+                            <a class="dropdown-item" :href="`/admin/results/${exam_session.id}/sk-sertifikat`"
+                               title="SK & Sertifikat peserta LULUS yang sudah difinalisasi, varian KAN sama dengan yang dikirim ke peserta. Sesi besar bisa butuh beberapa menit.">
+                                <i class="fa fa-file-archive text-success me-2"></i>Sesuai yang dikirim
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" :href="`/admin/results/${exam_session.id}/sk-sertifikat?kan=0`">
+                                <i class="fa fa-file-archive text-success me-2"></i>Tanpa KAN
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" :href="`/admin/results/${exam_session.id}/sk-sertifikat?kan=1`">
+                                <i class="fa fa-file-archive text-success me-2"></i>Dengan KAN
+                            </a>
+                        </li>
+                    </template>
                 </ul>
             </div>
             <button class="btn btn-outline-success border shadow fw-bolder" @click="distributeSp" :disabled="!hasFinalized">

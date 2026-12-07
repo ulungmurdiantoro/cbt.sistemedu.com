@@ -85,6 +85,9 @@ resources/js/
                       ringkasan Praktik (view `documents/hasil_ujian`, logo kecil `logo_edukia_kecil`), berkas Esai Migas &
                       unggahan praktik/tugas, plus `Rekap Hasil Ujian.xlsx`. Hanya membaca (calculateForSession). ±1 dtk/peserta
                       (mPDF) — sesi besar bisa kena timeout web server; pakai unduhan per peserta
+                      Laporan Nilai → "SK & Sertifikat semua peserta (ZIP)" (`admin.results.sk-sertifikat`): App\Services                      SkSertifikatArchiveService — folder SK/ (final + punya nomor SK) & Sertifikat/ (final LULUS), lewat
+                      skPdf()/sertifikatPdf() yang sama dengan unduhan per peserta. Tanpa `?kan` = varian yang dikirim (`with_kan`),
+                      `?kan=1|0` = paksa dengan/tanpa KAN. Menu hanya muncul bila ada peserta final LULUS
       ...
     Asesor/
       Dashboard.vue          ← (baru) dashboard asesor
