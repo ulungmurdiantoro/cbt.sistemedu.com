@@ -153,7 +153,10 @@ class StudentTaskController extends BaseExamController
             ->where('bagian', $request->integer('bagian', 1))
             ->firstOrFail();
 
-        return AnswerFile::preview($task->file_path, $task->original_filename);
+        // ?unduh=1 → unduh berkas apa adanya (juga untuk tipe yang tidak bisa dipratinjau: xlsx, zip, rar, …)
+        return $request->boolean('unduh')
+            ? AnswerFile::download($task->file_path, $task->original_filename)
+            : AnswerFile::preview($task->file_path, $task->original_filename);
     }
 
     /** Berkas unggahan untuk halaman peserta: nama, ukuran, waktu, dan apakah bisa dipratinjau di browser. */

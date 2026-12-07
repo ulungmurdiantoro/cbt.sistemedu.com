@@ -138,4 +138,30 @@ class ExamPortalImprovementsTest extends TestCase
         $this->actingAsStudent($other);
         $this->get("/student/tugas/{$session->id}/hasil")->assertNotFound();
     }
+
+    public function test_student_can_download_own_upload_that_cannot_be_previewed(): void
+    {
+        Storage::fake('private');
+        $classroom = $this->makeClassroom('CLO');
+        $exam      = $this->makeExam($classroom);
+        $session   = $this->makeSession($exam);
+        $student   = $this->makeStudent($classroom);
+        $this->enroll($student, $exam, $session);
+        $this->actingAsStudent($student);
+
+        $this->postJson('/student/tugas', [
+            'exam_session_id' => $session->id,
+            'file'            => UploadedFile::fake()->create('Lembar Kerja.xlsx', 20, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'),
+        ])->assertOk()->assertJson(['file' => ['type' => 'xlsx', 'previewable' => false]]);
+
+        // Pratinjau ditolak, tetapi berkas bisa diunduh apa adanya
+        $this->get("/student/tugas/{$session->id}/hasil")->assertStatus(415);
+        $this->get("/student/tugas/{$session->id}/hasil?unduh=1")->assertOk()->assertDownload('Lembar Kerja.xlsx');
+
+        // Peserta lain tidak bisa mengunduhnya
+        $other = $this->makeStudent($classroom);
+        $this->enroll($other, $exam, $session);
+        $this->actingAsStudent($other);
+        $this->get("/student/tugas/{$session->id}/hasil?unduh=1")->assertNotFound();
+    }
 }

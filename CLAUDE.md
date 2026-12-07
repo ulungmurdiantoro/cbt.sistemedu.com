@@ -346,7 +346,7 @@ Aturan di `Student\BaseExamController` (dipakai PG, Essay, Essay Migas):
   `AuthStudent` menjawab **401 JSON** untuk permintaan XHR (bukan redirect ke login yang terbaca "berhasil" oleh axios).
 - **Pratinjau unggahan sendiri** di halaman tugas/praktik (`Components/Student/UploadedFileCard.vue` → `Components/FilePreview.vue`,
   dipakai juga `TugasPreview` asesor/admin): `GET student.tugas.preview` (`?bagian=`), hanya berkas peserta itu, PDF/gambar/DOCX
-  (`AnswerFile::PREVIEW_MIME`). Unggah tugas via XHR menjawab JSON `{file: {name,size,uploaded_at,type,previewable}}`.
+  (`AnswerFile::PREVIEW_MIME`). Tombol **Unduh** untuk semua tipe (xlsx, zip, rar, … yang tidak bisa dipratinjau): rute yang sama + `?unduh=1`. Unggah tugas via XHR menjawab JSON `{file: {name,size,uploaded_at,type,previewable}}`.
 
 **Jawaban esai (HTML dari Quill 2) dibersihkan saat disimpan**: cast `App\Casts\SanitizedHtml` pada
 `AnswerEssay::answer` → `App\Support\RichText::clean()` (HTMLPurifier). Jawaban ini dirender `v-html` di

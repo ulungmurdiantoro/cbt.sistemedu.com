@@ -58,7 +58,7 @@
                             <span v-if="!uploadedFile">Anda tidak mengunggah hasil.</span>
                             <template v-if="nextPart">Lanjutkan ke bagian {{ nextPart.bagian }}.</template>
                         </div>
-                        <UploadedFileCard v-if="uploadedFile" :file="uploadedFile" :url="previewUrl" label="Hasil yang diunggah" />
+                        <UploadedFileCard v-if="uploadedFile" :file="uploadedFile" :url="previewUrl" :download-url="downloadUrl" label="Hasil yang diunggah" />
                         <Link v-if="nextPart" :href="`${page_url}?bagian=${nextPart.bagian}`" class="btn btn-primary border-0 shadow me-2">
                             Lanjut ke Bagian {{ nextPart.bagian }}<i class="fa fa-arrow-right ms-2"></i>
                         </Link>
@@ -120,7 +120,7 @@
                     </div>
 
                     <template v-if="showUploadForm">
-                    <UploadedFileCard v-if="uploadedFile" :file="uploadedFile" :url="previewUrl"
+                    <UploadedFileCard v-if="uploadedFile" :file="uploadedFile" :url="previewUrl" :download-url="downloadUrl"
                         :label="tugas.praktik ? 'Hasil sudah diunggah' : 'Tugas sudah diunggah'" />
 
                     <div v-if="successMsg" class="alert alert-success border-0 shadow">{{ successMsg }}</div>
@@ -252,6 +252,9 @@
             // Isi berkas unggahan peserta sendiri untuk pratinjau
             previewUrl() {
                 return `/student/tugas/${this.exam_session.id}/hasil${this.bagianQuery}`;
+            },
+            downloadUrl() {
+                return `/student/tugas/${this.exam_session.id}/hasil?unduh=1${this.bagian > 1 ? `&bagian=${this.bagian}` : ''}`;
             },
             // Bagian berikutnya yang belum selesai (untuk tombol "Lanjut ke Bagian N")
             nextPart() {
