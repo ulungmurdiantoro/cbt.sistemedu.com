@@ -169,11 +169,11 @@
                                     <!-- Satu tombol per unggahan; Ujian Praktik/Keterampilan dua bagian → tombol bernomor bagian -->
                                     <template v-if="tugas[row.student_id]">
                                         <a v-for="t in tugas[row.student_id]" :key="t.bagian"
-                                           :href="`/admin/results/${exam_session.id}/tugas/${row.student_id}` + (t.bagian > 1 ? `?bagian=${t.bagian}` : '')"
+                                           :href="`/admin/results/${exam_session.id}/tugas/${row.student_id}` + (t.bagian !== 1 ? `?bagian=${t.bagian}` : '')"
                                            target="_blank"
-                                           :title="tugas_parts[t.bagian] ? `Bagian ${t.bagian} (${tugas_parts[t.bagian]}): ${t.original_filename}` : `Lihat ${t.original_filename}`"
+                                           :title="t.bagian === 0 ? `Tugas (diunggah sebelum Ujian Praktik, tidak dinilai): ${t.original_filename}` : tugas_parts[t.bagian] ? `Bagian ${t.bagian} (${tugas_parts[t.bagian]}): ${t.original_filename}` : `Lihat ${t.original_filename}`"
                                            class="btn btn-sm btn-outline-primary me-1">
-                                            <i class="fa fa-eye"></i><span v-if="Object.keys(tugas_parts).length > 1" class="ms-1">{{ t.bagian }}</span>
+                                            <i class="fa fa-eye"></i><span v-if="t.bagian === 0" class="ms-1">Tugas</span><span v-else-if="Object.keys(tugas_parts).length > 1" class="ms-1">{{ t.bagian }}</span>
                                         </a>
                                     </template>
                                     <span v-else class="text-muted" title="Belum diunggah">—</span>

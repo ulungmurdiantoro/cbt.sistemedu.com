@@ -91,7 +91,8 @@
                                                     :href="tugasUrl(students[i], t.bagian)" target="_blank"
                                                     :title="tugasTitle(t)"
                                                     class="btn btn-sm btn-outline-primary me-1">
-                                                    <i class="fa fa-eye"></i><span v-if="hasParts" class="ms-1">{{ t.bagian }}</span>
+                                                    <!-- bagian 0 = tugas yang diunggah sebelum Ujian Praktik ditambahkan (hanya dilihat) -->
+                                                    <i class="fa fa-eye"></i><span v-if="t.bagian === 0" class="ms-1">Tugas</span><span v-else-if="hasParts" class="ms-1">{{ t.bagian }}</span>
                                                 </a>
                                                 <!-- <a :href="`${tugasUrl(students[i])}/unduh`"
                                                     :title="`Unduh ${tugas[students[i].id].original_filename}`"
@@ -243,10 +244,11 @@ export default {
         },
 
         tugasUrl(student, bagian = 1) {
-            return `/asesor/penilaian/${this.exam_session.id}/wawancara/tugas/${student.id}` + (bagian > 1 ? `?bagian=${bagian}` : '');
+            return `/asesor/penilaian/${this.exam_session.id}/wawancara/tugas/${student.id}` + (bagian !== 1 ? `?bagian=${bagian}` : '');
         },
 
         tugasTitle(t) {
+            if (t.bagian === 0) return `Tugas (diunggah sebelum Ujian Praktik, tidak dinilai): ${t.original_filename}`;
             const part = this.tugas_parts[t.bagian];
             return part ? `Bagian ${t.bagian} (${part}): ${t.original_filename}` : `Lihat ${t.original_filename}`;
         },

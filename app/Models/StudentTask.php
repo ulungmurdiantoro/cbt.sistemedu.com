@@ -11,6 +11,15 @@ class StudentTask extends Model
 {
     use HasFactory;
 
+    /**
+     * Tugas yang diunggah lewat Upload Tugas biasa SEBELUM sesi diberi Ujian Praktik/Keterampilan (mis. LIM sesi #100):
+     * dipindah ke bagian 0 oleh `tugas:pisahkan-praktik` supaya tidak terbaca sebagai hasil praktik. Hanya disimpan & bisa
+     * dibuka asesor/admin; tidak dinilai dan tidak dihitung UjianPraktik::tugasStatus (bagian praktik = 1/2).
+     */
+    public const BAGIAN_SEBELUM_PRAKTIK = 0;
+
+    public const LABEL_SEBELUM_PRAKTIK = 'Tugas (diunggah sebelum Ujian Praktik)';
+
     protected $fillable = [
         'student_id',
         'exam_session_id',

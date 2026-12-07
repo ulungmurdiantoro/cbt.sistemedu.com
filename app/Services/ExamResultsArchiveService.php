@@ -278,6 +278,11 @@ class ExamResultsArchiveService
             );
         }
 
+        // Tugas yang diunggah sebelum sesi diberi Ujian Praktik (tidak dinilai, ikut diarsipkan)
+        if ($task = $tasks->get(StudentTask::BAGIAN_SEBELUM_PRAKTIK)) {
+            $items[] = $this->praktikItem(StudentTask::LABEL_SEBELUM_PRAKTIK, 'Tugas sebelum Ujian Praktik', null, $task, null, null, $users);
+        }
+
         return $items;
     }
 

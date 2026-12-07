@@ -95,7 +95,9 @@ class InterviewAssessmentController extends Controller
             'exam_session' => ExamSession::select('id', 'title')->findOrFail($exam_session_id),
             'student'      => Student::select('id', 'no_participant', 'name')->findOrFail($student_id),
             // Judul bagian hanya untuk Ujian Praktik/Keterampilan dengan lebih dari satu bagian
-            'tugas'        => $task->previewProps() + ['part_title' => count($parts) > 1 ? ($parts[$task->bagian]->title ?? null) : null],
+            'tugas'        => $task->previewProps() + ['part_title' => $task->bagian === StudentTask::BAGIAN_SEBELUM_PRAKTIK
+                ? StudentTask::LABEL_SEBELUM_PRAKTIK
+                : (count($parts) > 1 ? ($parts[$task->bagian]->title ?? null) : null)],
         ]);
     }
 

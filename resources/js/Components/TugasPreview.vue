@@ -9,7 +9,7 @@
                         <div class="text-break">
                             <h5 class="mb-1"><i class="fa fa-file-alt me-2"></i>Tugas Peserta</h5>
                             <div class="small text-muted">{{ student.no_participant }} — {{ student.name }} · {{ examSession.title }}</div>
-                            <div v-if="tugas.part_title" class="small fw-bolder mt-1">Bagian {{ tugas.bagian }}: {{ tugas.part_title }}</div>
+                            <div v-if="tugas.part_title" class="small fw-bolder mt-1"><template v-if="tugas.bagian">Bagian {{ tugas.bagian }}: </template>{{ tugas.part_title }}</div>
                             <div class="small mt-1">
                                 <span class="fw-bolder">{{ tugas.original_filename }}</span>
                                 <span class="text-muted"> · {{ fileSize }}<template v-if="uploadedAt"> · diupload {{ uploadedAt }}</template></span>
@@ -56,9 +56,9 @@ export default {
     },
 
     computed: {
-        // Bagian 2 Ujian Praktik/Keterampilan → ?bagian=2 pada route file/unduh (bagian 1 tanpa query)
+        // Bagian 2 Ujian Praktik/Keterampilan → ?bagian=2 pada route file/unduh (bagian 1 tanpa query); bagian 0 = tugas sebelum praktik
         query() {
-            return this.tugas.bagian > 1 ? `?bagian=${this.tugas.bagian}` : '';
+            return this.tugas.bagian !== 1 ? `?bagian=${this.tugas.bagian}` : '';
         },
         fileSize() {
             const kb = (this.tugas.file_size ?? 0) / 1024;

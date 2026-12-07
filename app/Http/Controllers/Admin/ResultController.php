@@ -271,6 +271,9 @@ class ResultController extends Controller
     /** Judul bagian Ujian Praktik/Keterampilan — hanya untuk sesi dengan lebih dari satu bagian. */
     private function partTitle(ExamSession $examSession, StudentTask $task): ?string
     {
+        if ($task->bagian === StudentTask::BAGIAN_SEBELUM_PRAKTIK) {
+            return StudentTask::LABEL_SEBELUM_PRAKTIK;
+        }
         $parts = \App\Support\UjianPraktik::parts($examSession->id);
 
         return count($parts) > 1 ? ($parts[$task->bagian]->title ?? null) : null;

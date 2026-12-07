@@ -396,6 +396,11 @@ waktu & unggahan sendiri — kolom `bagian` di `student_praktik_attempts` & `stu
 Upload Tugas biasa = bagian 1). Semua route/aksi per bagian lewat `?bagian=N` / field `bagian` (bawaan 1); praktik selesai
 = semua bagian diunggah atau habis waktunya (`UjianPraktik::tugasStatus()/tugasDone()`). Multi-bagian juga hanya dari portal
 ujian (`examPortalOnly`). Rekap Hasil & halaman wawancara asesor: `tugas[student_id]` = daftar `{bagian, original_filename}`.
+**Ujian Praktik ditambahkan setelah peserta mengunggah Upload Tugas** (LIM sesi #100, 7 Des 2026): unggahan lama terbaca sebagai hasil
+praktik bagian 1 ("Sudah Diunggah", tanpa Mulai). `php artisan tugas:pisahkan-praktik {sesi} [--dry-run]` memindah unggahan bagian 1
+yang tidak punya catatan Mulai ke `StudentTask::BAGIAN_SEBELUM_PRAKTIK` (0): berkas tetap, **tidak dinilai** (keputusan pengguna),
+tombol "Tugas" di wawancara asesor & Rekap Hasil (`?bagian=0`, label `LABEL_SEBELUM_PRAKTIK`), ikut ZIP Hasil Ujian; `tugasStatus`
+hanya melihat bagian 1/2. Tautan unggahan memakai `?bagian=` untuk semua bagian selain 1.
 **Sesi dengan Ujian Praktik wajib untuk semua skema** — termasuk yang dikecualikan dari Upload Tugas (LEM, LHC, LDT, DLD):
 cek wajib tugas per sesi pakai `Student::requiresTugasFor($sesi)`, bukan `requiresTugas()`.
 
