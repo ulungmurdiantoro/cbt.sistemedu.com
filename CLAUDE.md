@@ -317,6 +317,10 @@ Aturan di `Student\BaseExamController` (dipakai PG, Essay, Essay Migas):
   Kerjakan lagi), jawaban tersimpan **tetap** (startEssay/startExam tidak menimpa jawaban yang ada), nilai esai asesor & hasil sesi
   (nilai, keputusan, verifikasi PK/MS) dikosongkan, Final ditolak, dicatat di `exam_retakes`. Jendela sesi hanya dicek di browser →
   bila jam selesai sesi sudah lewat, perpanjang di Edit Sesi.
+  `--ujian=praktik [--bagian=N]`: buka lagi Ujian Praktik/Keterampilan yang terlanjur dimulai (mis. peserta diminta ujian tulis dulu
+  lalu mengunggah berkas asal — memulai ujian tulis menutup praktik yang sudah diunggah). Catatan Mulai (`student_praktik_attempts`),
+  unggahan bagian itu (baris + berkas **dihapus**) dan `praktik_scores`-nya dihapus, hasil sesi dikosongkan, dicatat di `exam_retakes`
+  (`exam_id` = ujian praktik); waktu penuh dihitung lagi saat peserta menekan Mulai (`--menit` ditolak). Ujian tulis tidak tersentuh.
 - Mulai ujian hanya sekali (tidak reset `start_time` / acak ulang soal); jawaban ditolak setelah
   `end_time` terisi atau waktu habis (`acceptsAnswers`); mengakhiri dua kali tidak menimpa nilai.
 - Jendela sesi (`exam_sessions.start_time/end_time`) **tidak** dicek di server: `APP_TIMEZONE` default UTC
