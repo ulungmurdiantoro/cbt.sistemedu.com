@@ -143,7 +143,7 @@ class StudentTaskController extends BaseExamController
     }
 
     /**
-     * Pratinjau hasil unggahan peserta sendiri (PDF, gambar, DOCX) — untuk memastikan berkas yang diunggah benar.
+     * Pratinjau hasil unggahan peserta sendiri (PDF, gambar, DOCX, XLSX) — untuk memastikan berkas yang diunggah benar.
      * Tidak dibatasi waktu ujian: hanya membaca berkas milik peserta itu.
      */
     public function previewUpload(Request $request, int $exam_session_id)

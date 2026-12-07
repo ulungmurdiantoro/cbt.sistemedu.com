@@ -139,7 +139,7 @@ class ExamPortalImprovementsTest extends TestCase
         $this->get("/student/tugas/{$session->id}/hasil")->assertNotFound();
     }
 
-    public function test_student_can_download_own_upload_that_cannot_be_previewed(): void
+    public function test_student_can_download_own_upload_and_preview_xlsx(): void
     {
         Storage::fake('private');
         $classroom = $this->makeClassroom('CLO');
@@ -151,12 +151,20 @@ class ExamPortalImprovementsTest extends TestCase
 
         $this->postJson('/student/tugas', [
             'exam_session_id' => $session->id,
-            'file'            => UploadedFile::fake()->create('Lembar Kerja.xlsx', 20, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'),
-        ])->assertOk()->assertJson(['file' => ['type' => 'xlsx', 'previewable' => false]]);
+            'file'            => UploadedFile::fake()->create('Lembar Kerja.zip', 20, 'application/zip'),
+        ])->assertOk()->assertJson(['file' => ['type' => 'zip', 'previewable' => false]]);
 
         // Pratinjau ditolak, tetapi berkas bisa diunduh apa adanya
         $this->get("/student/tugas/{$session->id}/hasil")->assertStatus(415);
-        $this->get("/student/tugas/{$session->id}/hasil?unduh=1")->assertOk()->assertDownload('Lembar Kerja.xlsx');
+        $this->get("/student/tugas/{$session->id}/hasil?unduh=1")->assertOk()->assertDownload('Lembar Kerja.zip');
+
+        // XLSX dipratinjau di browser (FilePreview → ExcelJS): server mengirim isinya untuk dibaca
+        $this->postJson('/student/tugas', [
+            'exam_session_id' => $session->id,
+            'file'            => UploadedFile::fake()->create('Lembar Kerja.xlsx', 20, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'),
+        ])->assertOk()->assertJson(['file' => ['type' => 'xlsx', 'previewable' => true]]);
+        $this->get("/student/tugas/{$session->id}/hasil")->assertOk()
+            ->assertHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 
         // Peserta lain tidak bisa mengunduhnya
         $other = $this->makeStudent($classroom);

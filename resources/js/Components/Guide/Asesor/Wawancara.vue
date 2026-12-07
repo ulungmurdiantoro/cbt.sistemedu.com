@@ -18,7 +18,7 @@
         <li><strong>Total</strong> = rata-rata kriteria yang terisi. Isi keempatnya; kriteria yang kosong tidak ikut dihitung.
             Bobot wawancara baru diterapkan saat Nilai Akhir dihitung, bukan di tabel ini.</li>
         <li>Kolom <strong>Tugas</strong> (tugas yang diupload peserta sebelum ujian): tombol <i class="fa fa-eye"></i>
-            membuka halaman pratinjau di tab baru (PDF, DOCX, JPG dan PNG bisa langsung dilihat), tombol
+            membuka halaman pratinjau di tab baru (PDF, DOCX, XLSX, JPG dan PNG bisa langsung dilihat), tombol
             <i class="fa fa-download"></i> mengunduhnya.
             Ujian Praktik/Keterampilan dua bagian (mis. Lifting: Calculation & Gambar) menampilkan satu tombol per bagian, bernomor
             <strong>1</strong> dan <strong>2</strong>.

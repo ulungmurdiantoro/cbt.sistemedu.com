@@ -1,5 +1,5 @@
 <template>
-  <!-- Berkas yang sudah diunggah peserta + pratinjau (PDF, gambar, DOCX) untuk memastikan berkasnya benar -->
+  <!-- Berkas yang sudah diunggah peserta + pratinjau (PDF, gambar, DOCX, XLSX) untuk memastikan berkasnya benar -->
   <div class="alert alert-success border-0 shadow">
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
       <div class="text-break">
@@ -12,16 +12,16 @@
         </div>
       </div>
       <div class="d-flex flex-wrap gap-2">
-        <button v-if="file.previewable" type="button" class="btn btn-sm btn-outline-success bg-white" @click="open = !open">
+        <button v-if="file.previewable" type="button" class="btn btn-sm btn-outline-success" @click="open = !open">
           <i class="fa me-1" :class="open ? 'fa-eye-slash' : 'fa-eye'"></i>{{ open ? 'Tutup Pratinjau' : 'Lihat Pratinjau' }}
         </button>
-        <a v-if="downloadUrl" :href="downloadUrl" class="btn btn-sm btn-outline-success bg-white" download>
+        <a v-if="downloadUrl" :href="downloadUrl" class="btn btn-sm btn-outline-success" download>
           <i class="fa fa-download me-1"></i>Unduh
         </a>
       </div>
     </div>
     <div v-if="!file.previewable" class="small mt-2 text-gray-800">
-      <i class="fa fa-info-circle me-1"></i>Pratinjau hanya tersedia untuk PDF, gambar (JPG/PNG) dan DOCX.
+      <i class="fa fa-info-circle me-1"></i>Pratinjau hanya tersedia untuk PDF, gambar (JPG/PNG), DOCX dan XLSX.
       Berkas .{{ String(file.type || '').toUpperCase() }} tidak bisa ditampilkan<template v-if="downloadUrl"> — tekan <strong>Unduh</strong>
       lalu buka berkasnya untuk memastikan isinya benar</template><template v-else> — pastikan isinya sudah benar sebelum mengunggah</template>.
     </div>

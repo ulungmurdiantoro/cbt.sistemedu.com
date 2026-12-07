@@ -126,7 +126,7 @@ class InterviewTaskFileTest extends TestCase
 
     public function test_format_that_cannot_be_previewed_only_offers_download(): void
     {
-        $this->task('tugas.xlsx');
+        $this->task('tugas.zip');
 
         $this->actingAs($this->ctx['asesor'])
             ->get($this->fileUrl())

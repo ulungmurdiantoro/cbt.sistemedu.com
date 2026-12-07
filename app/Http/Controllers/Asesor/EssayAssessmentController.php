@@ -94,7 +94,7 @@ class EssayAssessmentController extends Controller
             ->map(fn (AnswerEssay $a) => [
                 'name'         => basename(str_replace('\\', '/', $a->answer)),
                 'download_url' => route('asesor.esai.file', [$exam_session_id, $a->id], false),
-                'preview_url'  => AnswerFile::previewable($a->answer)
+                'preview_url'  => AnswerFile::browserViewable($a->answer)
                     ? route('asesor.esai.file', [$exam_session_id, $a->id, 'pratinjau' => 1], false)
                     : null,
             ])->values();

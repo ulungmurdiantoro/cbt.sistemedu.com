@@ -23,13 +23,15 @@ class AnswerFile
 
     public const MAX_KB = 20480;
 
-    /** Tipe yang bisa dipratinjau di halaman (PDF & gambar oleh browser, DOCX oleh docx-preview) → MIME. */
+    /** Tipe yang bisa dipratinjau di halaman (PDF & gambar oleh browser, DOCX oleh docx-preview, XLSX oleh ExcelJS di FilePreview) → MIME. */
     public const PREVIEW_MIME = [
         'pdf'  => 'application/pdf',
         'jpg'  => 'image/jpeg',
         'jpeg' => 'image/jpeg',
         'png'  => 'image/png',
         'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        // Dirender di browser oleh FilePreview (ExcelJS → tabel), bukan oleh browser sendiri
+        'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
     ];
 
     public static function rules(): array
@@ -159,6 +161,12 @@ class AnswerFile
     public static function previewable(?string $path): bool
     {
         return isset(self::PREVIEW_MIME[self::extension($path)]);
+    }
+
+    /** Bisa dibuka langsung oleh browser di tab baru (tanpa FilePreview): PDF & gambar. */
+    public static function browserViewable(?string $path): bool
+    {
+        return in_array(self::extension($path), ['pdf', 'jpg', 'jpeg', 'png'], true);
     }
 
     /**

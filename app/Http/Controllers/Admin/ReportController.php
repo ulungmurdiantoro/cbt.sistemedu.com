@@ -128,7 +128,7 @@ class ReportController extends Controller
             'name'         => basename(str_replace('\\', '/', $a->answer)),
             'download_url' => route('admin.essay_migas.download', $a->id, false),
             // docx butuh perender khusus; selain pdf/gambar cukup diunduh
-            'preview_url'  => in_array(AnswerFile::extension($a->answer), ['pdf', 'jpg', 'jpeg', 'png'], true)
+            'preview_url'  => AnswerFile::browserViewable($a->answer)
                 ? route('admin.essay_migas.preview', $a->id, false)
                 : null,
         ])->values()->all();

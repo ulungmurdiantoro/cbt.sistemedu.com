@@ -1,6 +1,6 @@
 <template>
   <!--
-    Pratinjau berkas unggahan peserta (PDF, gambar, DOCX) — dipakai halaman pratinjau tugas asesor/admin
+    Pratinjau berkas unggahan peserta (PDF, gambar, DOCX, XLSX) — dipakai halaman pratinjau tugas asesor/admin
     (TugasPreview) dan halaman tugas/praktik peserta. `url` = endpoint yang mengirim isi berkas (inline).
   -->
   <div>
@@ -19,17 +19,20 @@
       <img v-else-if="blobUrl" :src="blobUrl" :alt="name"
         class="d-block mx-auto mw-100 shadow-sm bg-white">
       <div ref="docx" class="docx-wrap" :style="type === 'docx' && !loading && !error ? { maxHeight: height } : null"></div>
+      <XlsxPreview v-if="sheets" :sheets="sheets" :height="height" />
     </template>
   </div>
 </template>
 
 <script>
 import axios from 'axios';
+import XlsxPreview from './XlsxPreview.vue';
 
-export const PREVIEWABLE_TYPES = ['pdf', 'jpg', 'jpeg', 'png', 'docx'];
+export const PREVIEWABLE_TYPES = ['pdf', 'jpg', 'jpeg', 'png', 'docx', 'xlsx'];
 
 export default {
   name: 'FilePreview',
+  components: { XlsxPreview },
   props: {
     url:         { type: String, required: true },
     type:        { type: String, default: '' },
@@ -38,7 +41,7 @@ export default {
     height:      { type: String, default: '80vh' },
   },
   data() {
-    return { loading: true, error: '', blobUrl: null };
+    return { loading: true, error: '', blobUrl: null, sheets: null };
   },
   mounted() {
     if (this.previewable) this.load();
@@ -54,6 +57,7 @@ export default {
         const { data } = await axios.get(this.url, { responseType: 'blob' });
 
         if (this.type === 'docx') await this.renderDocx(data);
+        else if (this.type === 'xlsx') await this.renderXlsx(data);
         else this.blobUrl = URL.createObjectURL(data);
       } catch (e) {
         this.error = e.response
@@ -62,6 +66,12 @@ export default {
       } finally {
         this.loading = false;
       }
+    },
+
+    // Dibaca di browser (ExcelJS, dimuat hanya saat perlu) — tidak menambah beban server
+    async renderXlsx(blob) {
+      const { readXlsx } = await import('../Support/xlsxPreview.js');
+      this.sheets = await readXlsx(blob);
     },
 
     async renderDocx(blob) {
