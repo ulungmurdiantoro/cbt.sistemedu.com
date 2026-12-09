@@ -176,18 +176,23 @@ class StudentController extends Controller
     /**
      * Download Excel peserta yang pernah mengikuti sertifikasi (terdaftar di sesi ujian,
      * akun aktif): satu baris per peserta per sesi, ikut kata kunci pencarian halaman.
+     * Sesi terbaru (jam mulai) di atas — peserta sesi lama hasil Import Excel tidak punya NIK/email/HP.
      */
     public function export(Request $request)
     {
         // Satu peserta punya 2 baris exam_groups per sesi (PG + Esai) → ambil pasangan unik.
+        // Kolom urutan ikut di-select: MySQL menolak ORDER BY kolom di luar SELECT DISTINCT.
         $groups = ExamGroup::query()
-            ->select('exam_groups.student_id', 'exam_groups.exam_session_id', 'students.no_participant')
+            ->select('exam_groups.student_id', 'exam_groups.exam_session_id', 'students.no_participant',
+                'exam_sessions.start_time as sesi_mulai')
             ->distinct()
             ->join('students', 'students.id', '=', 'exam_groups.student_id')
+            ->join('exam_sessions', 'exam_sessions.id', '=', 'exam_groups.exam_session_id')
             ->where('students.is_active', true)
             ->when($request->q, fn ($query, $q) => $query->where('students.name', 'like', '%' . $q . '%'))
             ->with(['student.classroom', 'student.participant', 'exam_session'])
-            ->orderBy('exam_groups.exam_session_id')
+            ->orderByDesc('sesi_mulai')
+            ->orderByDesc('exam_groups.exam_session_id')
             ->orderBy('students.no_participant')
             ->get();
 

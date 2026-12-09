@@ -15,7 +15,8 @@ use PhpOffice\PhpSpreadsheet\Cell\DefaultValueBinder;
 
 /**
  * Peserta yang pernah mengikuti sertifikasi: satu baris per peserta per sesi ujian
- * (peserta yang ikut beberapa sesi muncul beberapa kali). Hasil diambil dari
+ * (peserta yang ikut beberapa sesi muncul beberapa kali), sesi terbaru di atas. NIK/Email/No HP dari
+ * akun portal peserta — kosong untuk peserta hasil Import Excel (sesi lama). Hasil diambil dari
  * participant_results — kosong bila Rekap Hasil sesi itu belum pernah dibuka.
  */
 class StudentsCertificationExport extends DefaultValueBinder implements FromCollection, WithMapping, WithHeadings, WithTitle, WithCustomValueBinder, ShouldAutoSize
