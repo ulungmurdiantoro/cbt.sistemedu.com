@@ -91,8 +91,11 @@ class AnalitikEksporArsipTest extends TestCase
         $manifest = json_decode(File::get("{$this->folder}/manifest.json"), true);
         $this->assertSame('arsip', $manifest['jenis']);
         $this->assertSame(1, $manifest['versi_format']);
-        $this->assertEquals(AnalitikEksporTest::KOLOM, $manifest['kolom'], 'Kolom arsip harus sama dengan analitik:ekspor (kontrak pengolah).');
+        $this->assertEquals(AnalitikEksporTest::KOLOM + EksporArsipAnalitikService::KOLOM_TAMBAHAN, $manifest['kolom'],
+            'Kolom arsip harus sama dengan analitik:ekspor (kontrak pengolah) + berkas tambahan arsip.');
         $this->assertSame(0, $jumlah['hasil']);
+        $this->assertSame(0, $jumlah['sertifikat_lama']);
+        $this->assertNull($manifest['sertifikat']);
         $this->assertSame([], glob("{$this->folder}/*.tmp"));
 
         $semua = collect(File::files($this->folder))->map(fn ($f) => File::get($f))->implode("\n");
@@ -141,6 +144,45 @@ class AnalitikEksporArsipTest extends TestCase
 
         app(EksporArsipAnalitikService::class)->ekspor($this->folder, [1 => 'lama_1', 2 => 'lama_2'], denganNama: true);
         $this->assertSame('Budi Santoso', collect($this->baca('peserta'))->firstWhere('peserta_id', '1000020')['nama']);
+    }
+
+    public function test_sertifikat_lama_tanpa_nama_skema_dari_kode_dan_tanggal_teks(): void
+    {
+        DB::table('classrooms')->insert([
+            ['id' => 6, 'classrooms_code' => 'AIL', 'title' => 'Auditor Internal SPMI'],
+            ['id' => 8, 'classrooms_code' => 'ToT', 'title' => 'ToT OBE'],
+        ]);
+        config(['database.connections.sertif' => ['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '']]);
+        DB::purge('sertif');
+        $db = DB::connection('sertif');
+        $db->getSchemaBuilder()->create('penerima_sertifs', function (Blueprint $t) {
+            $t->id();
+            foreach (['nama_lengkap', 'skema', 'no_skema', 'no_sertif', 'no_sk', 'nama_gelar', 'tgl_rilis', 'tgl_berakhir'] as $k) {
+                $t->string($k)->nullable();
+            }
+            $t->integer('batch');
+        });
+        $db->table('penerima_sertifs')->insert([
+            ['nama_lengkap' => "Budi Santoso, S.T.\r\n", 'skema' => "Internal Auditor\r\n", 'batch' => 1, 'no_skema' => "EDUKIA-AIL-2024-001\r\n",
+             'no_sertif' => '001-0001-04-2024-00001', 'no_sk' => '-', 'nama_gelar' => 'CEA', 'tgl_rilis' => "April 2024\r\n", 'tgl_berakhir' => "April 2027\r\n"],
+            ['nama_lengkap' => 'Siti Aminah', 'skema' => 'Training of Traineer', 'batch' => 3, 'no_skema' => 'EDUKIA-ToT-2024-004',
+             'no_sertif' => '004-003-06-2025-00001', 'no_sk' => '001/SK-SP/LSP-EDUKIA/V/2025', 'nama_gelar' => null, 'tgl_rilis' => '30 Juni 2025', 'tgl_berakhir' => '30 Juni 2028'],
+            ['nama_lengkap' => 'X', 'skema' => 'Y', 'batch' => 1, 'no_skema' => 'LAIN-123',
+             'no_sertif' => '999', 'no_sk' => '-', 'nama_gelar' => null, 'tgl_rilis' => 'entah', 'tgl_berakhir' => '31 Februari 2028'],
+        ]);
+
+        $jumlah = app(EksporArsipAnalitikService::class)->ekspor($this->folder, [1 => 'lama_1'], sertifikat: 'sertif');
+
+        $this->assertSame(3, $jumlah['sertifikat_lama']);
+        $this->assertSame([
+            ['1', '001-0001-04-2024-00001', '6', '1', '2024-04-01 00:00:00', '2027-04-01 00:00:00'],
+            ['2', '004-003-06-2025-00001', '8', '3', '2025-06-30 00:00:00', '2028-06-30 00:00:00'],
+            ['3', '999', '', '1', '', ''],
+        ], array_map('array_values', $this->baca('sertifikat_lama')));
+        $isi = File::get("{$this->folder}/sertifikat_lama.csv");
+        foreach (['Budi', 'Siti', 'CEA', 'SK-SP'] as $tidakBoleh) {
+            $this->assertStringNotContainsString($tidakBoleh, $isi);
+        }
     }
 
     public function test_perintah_menolak_database_aplikasi_dan_format_salah(): void

@@ -27,6 +27,11 @@ use InvalidArgumentException;
  * - Sesi PG dan Esai lama yang kelas & tanggalnya sama digabung jadi satu sesi (ujian_pg_id + ujian_esai_id), dipasangkan
  *   lewat peserta yang sama terbanyak; sesi analitik memakai ID sesi PG-nya.
  *
+ * Sertifikat lama (opsional, database `verifikasi-sertifikat`, tabel penerima_sertifs: 104 sertifikat Apr 2024 – Jul 2025,
+ * sebelum sistem ini menerbitkan sertifikat) → `sertifikat_lama.csv`: hanya skema, batch, No. Sertifikat (sudah publik lewat
+ * situs verifikasi), tanggal terbit & berakhir — tanpa nama, gelar, No. SK. Tidak tertaut ke peserta (tabel itu tidak
+ * menyimpan No. Peserta); dipakai pengolah untuk Resertifikasi. Tanggal "April 2024" (tanpa hari) = tanggal 1.
+ *
  * Dibuang: akun uji (No. Peserta tidak berpola kode.batch.tahun.urut) dan sesi yang tidak punya peserta lagi.
  * Waktu: aplikasi lama ber-APP_TIMEZONE Asia/Jakarta — grades.start_time/end_time (DATETIME) tersimpan WIB (terukur: tepat
  * 7 jam setelah answers.created_at, kolom TIMESTAMP yang di dump tersimpan UTC). Jam sesi sudah lokal.
@@ -42,6 +47,16 @@ class EksporArsipAnalitikService
 
     private const TIPE_PG = 'Pilihan Ganda';
 
+    /** Berkas tambahan arsip (tidak ada di analitik:ekspor). */
+    public const KOLOM_TAMBAHAN = [
+        'sertifikat_lama' => ['sertifikat_id', 'no_sertifikat', 'skema_id', 'batch', 'terbit_pada', 'berlaku_sampai'],
+    ];
+
+    private const BULAN = [
+        'januari' => 1, 'februari' => 2, 'maret' => 3, 'april' => 4, 'mei' => 5, 'juni' => 6,
+        'juli' => 7, 'agustus' => 8, 'september' => 9, 'oktober' => 10, 'november' => 11, 'desember' => 12,
+    ];
+
     /** @var array<int, ConnectionInterface> nomor sumber => koneksi */
     private array $sumber = [];
 
@@ -54,10 +69,13 @@ class EksporArsipAnalitikService
     /**
      * @param  array<int, string>  $sumber  [nomor sumber (1–999) => nama koneksi database lama]; nomor menentukan ID
      *                                       analitik, jadi harus tetap sama setiap kali diekspor ulang
+     * @param  string|null  $sertifikat  koneksi database verifikasi-sertifikat lama (penerima_sertifs); null = kosong
      * @return array<string, int> jumlah baris per file
      */
-    public function ekspor(string $folder, array $sumber, bool $denganNama = false, string $zonaSumber = 'Asia/Jakarta'): array
+    public function ekspor(string $folder, array $sumber, bool $denganNama = false, string $zonaSumber = 'Asia/Jakarta',
+        ?string $sertifikat = null): array
     {
+        $dbSertifikat = $sertifikat !== null ? DB::connection($sertifikat) : null;
         if ($sumber === []) {
             throw new InvalidArgumentException('Tidak ada database sumber.');
         }
@@ -72,7 +90,7 @@ class EksporArsipAnalitikService
         $this->petaSesi   = [];
         $this->pesertaSah = [];
 
-        return $this->jalankanEkspor($folder, $zonaSumber, function () use ($denganNama) {
+        return $this->jalankanEkspor($folder, $zonaSumber, function () use ($denganNama, $dbSertifikat) {
             [$sesi, $pesertaSesi] = $this->susunSesi();
 
             $this->skema();
@@ -85,6 +103,7 @@ class EksporArsipAnalitikService
             $this->soalEsai();
             $this->jawabanEsai();
             $this->peserta($denganNama);
+            $this->sertifikatLama($dbSertifikat);
 
             // Tidak ada di sistem lama: hanya baris judul supaya kontrak pengolah tetap terpenuhi.
             foreach (self::KOSONG as $nama => $kolom) {
@@ -97,6 +116,7 @@ class EksporArsipAnalitikService
             'id_offset'         => self::ID_OFFSET,
             'sumber'            => array_map(fn ($k) => $k->getDatabaseName(), $this->sumber),
             'zona_sumber'       => $zonaSumber,
+            'sertifikat'        => $dbSertifikat?->getDatabaseName(),
         ]);
     }
 
@@ -224,6 +244,43 @@ class EksporArsipAnalitikService
                 }
             }
         })());
+    }
+
+    // ── Sertifikat lama ──────────────────────────────────────────────────────
+
+    private function sertifikatLama(?ConnectionInterface $db): void
+    {
+        // Skema lewat kode di No. Skema (EDUKIA-AIL-2024-001 → AIL): nama skema di tabel itu tidak seragam
+        // ("Trainer"/"Traineer"/"Trainee") dan awalan No. Sertifikat tidak selalu sama dengan kode skema.
+        $kelas = DB::table('classrooms')->pluck('id', 'classrooms_code')->mapWithKeys(fn ($id, $k) => [strtoupper((string) $k) => $id]);
+
+        $this->tulis('sertifikat_lama', self::KOLOM_TAMBAHAN['sertifikat_lama'], $db === null ? [] : (function () use ($db, $kelas) {
+            foreach ($db->table('penerima_sertifs')->orderBy('id')->get() as $c) {
+                $kode = preg_match('/^EDUKIA-([A-Za-z0-9]+)-/i', trim((string) $c->no_skema), $m) ? strtoupper($m[1]) : null;
+                yield [
+                    'sertifikat_id'  => $c->id,
+                    'no_sertifikat'  => trim((string) $c->no_sertif),
+                    'skema_id'       => $kode !== null ? $kelas->get($kode) : null,
+                    'batch'          => $c->batch,
+                    'terbit_pada'    => $this->tanggalTeks($c->tgl_rilis),
+                    'berlaku_sampai' => $this->tanggalTeks($c->tgl_berakhir),
+                ];
+            }
+        })());
+    }
+
+    /** "15 Juli 2025" → 2025-07-15, "April 2024" → 2024-04-01; selain itu null. */
+    private function tanggalTeks(?string $teks): ?string
+    {
+        $teks = strtolower(trim(preg_replace('/\s+/', ' ', (string) $teks)));
+        if (!preg_match('/^(?:(\d{1,2}) )?([a-z]+) (\d{4})$/', $teks, $m) || !isset(self::BULAN[$m[2]])) {
+            return null;
+        }
+        $hari = $m[1] !== '' ? (int) $m[1] : 1;
+
+        return checkdate(self::BULAN[$m[2]], $hari, (int) $m[3])
+            ? sprintf('%04d-%02d-%02d 00:00:00', $m[3], self::BULAN[$m[2]], $hari)
+            : null;
     }
 
     // ── Dimensi (gabungan semua sumber; sumber bernomor lebih besar menang untuk ID yang sama) ─────────

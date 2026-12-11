@@ -18,6 +18,7 @@ class EksporArsipAnalitik extends Command
         {--folder= : Folder tujuan (bawaan storage/app/private/analitik/arsip)}
         {--koneksi= : Koneksi yang disalin pengaturannya (host, user, sandi); bawaan koneksi default}
         {--zona-sumber=Asia/Jakarta : Zona waktu aplikasi lama (APP_TIMEZONE) untuk grades.start_time/end_time}
+        {--sertifikat= : Database verifikasi-sertifikat lama (tabel penerima_sertifs) → sertifikat_lama.csv untuk Resertifikasi}
         {--dengan-nama : Sertakan nama peserta}';
 
     protected $description = 'Ekspor arsip CBT Edukia lama (database terpisah) untuk gudang analitik / Superset';
@@ -51,11 +52,22 @@ class EksporArsipAnalitik extends Command
             $sumber[(int) $m[1]] = $nama;
         }
 
+        $sertifikat = null;
+        if ($db = $this->option('sertifikat')) {
+            if (!preg_match('/^[A-Za-z0-9_\-]+$/', $db) || $db === ($config['database'] ?? null)) {
+                $this->error("Database sertifikat tidak sah: {$db}.");
+
+                return self::FAILURE;
+            }
+            $sertifikat = 'arsip_ekspor_sertifikat';
+            config(["database.connections.{$sertifikat}" => array_merge($config, ['database' => $db, 'timezone' => '+00:00'])]);
+        }
+
         $folder     = $this->option('folder') ?: storage_path('app/private/analitik/arsip');
         $denganNama = (bool) $this->option('dengan-nama');
 
         $mulai  = microtime(true);
-        $jumlah = $ekspor->ekspor($folder, $sumber, $denganNama, $this->option('zona-sumber') ?: 'Asia/Jakarta');
+        $jumlah = $ekspor->ekspor($folder, $sumber, $denganNama, $this->option('zona-sumber') ?: 'Asia/Jakarta', $sertifikat);
 
         $this->table(['File', 'Baris'], collect($jumlah)->map(fn ($n, $f) => ["{$f}.csv", $n])->values()->all());
         $this->info(sprintf('Ekspor arsip selesai dalam %.1f dtk → %s%s', microtime(true) - $mulai, $folder,

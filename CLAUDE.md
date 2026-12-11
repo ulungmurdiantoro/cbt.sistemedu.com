@@ -588,6 +588,10 @@ CLAUDE.md di sana). Repo ini hanya menyediakan ekspornya; keduanya terhubung lew
   karena No. Peserta lama dipakai ulang antar-database). Ujian PG & Esai lama satu ujian per sesi → dipasangkan per skema +
   tanggal + irisan peserta. `grades.start_time/end_time` lama = WIB (bukan UTC). Akun uji (No. Peserta bukan pola
   `KODE.batch.tahun.urut`) dan sesi tanpa peserta dibuang. Database CBT tidak diubah; pengolah memakai folder ini lewat `--arsip`.
+  `--sertifikat=arsip_sertifikat` (dump `u1739916_verifikasi-sertifikat`, tabel `penerima_sertifs`: 104 sertifikat Apr 2024 –
+  Jul 2025, belum ada di `participant_results`) → berkas tambahan `sertifikat_lama.csv` (`KOLOM_TAMBAHAN`: skema lewat kode di
+  No. Skema `EDUKIA-AIL-…`, batch, No. Sertifikat, terbit, berlaku sampai; tanggal teks "15 Juli 2025"/"April 2024" → tgl 1).
+  Tanpa nama, gelar, No. SK. Pengolah menambahkannya ke Resertifikasi.
 - Test: `php artisan test --filter=AnalitikEkspor`.
 
 ---
