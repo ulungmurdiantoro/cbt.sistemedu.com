@@ -7,12 +7,12 @@ use App\Models\ExamSession;
 use App\Models\GradingScheme;
 use App\Models\ParticipantResult;
 use App\Services\AdminDashboardService;
+use App\Services\Analitik\Concerns\MenulisEkspor;
 use App\Support\Analitik\MinHash;
 use App\Support\InitialAssessmentRubric;
 use App\Support\TukChecklist;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
-use RuntimeException;
 use Throwable;
 
 /**
@@ -33,44 +33,17 @@ use Throwable;
  */
 class EksporAnalitikService
 {
+    use MenulisEkspor;
+
     public const VERSI_FORMAT = 1;
 
     /** Kode kelas lama di database => kode resmi (sama dengan competency-units:sync & paket-soal:pasang). */
-    private const KODE_LAMA = ['FSI' => 'FMO', 'ISL' => 'LQO'];
-
-    private string $folder;
-
-    private string $zonaSumber;
-
-    private string $zonaTujuan;
-
-    private Carbon $sekarang;
-
-    /** @var array<string, int> */
-    private array $jumlah = [];
-
-    /** @var array<string, list<string>> kolom per file, ikut ditulis di manifest */
-    private array $kolom = [];
-
-    /** @var list<string> */
-    private array $tmp = [];
+    public const KODE_LAMA = ['FSI' => 'FMO', 'ISL' => 'LQO'];
 
     /** @return array<string, int> jumlah baris per file */
     public function ekspor(string $folder, bool $denganNama = false): array
     {
-        $this->folder     = rtrim($folder, '/\\');
-        $this->zonaSumber = config('app.timezone') ?: 'UTC';
-        $this->zonaTujuan = config('analitik.zona_waktu') ?: 'Asia/Jakarta';
-        $this->sekarang   = now($this->zonaTujuan);
-        $this->jumlah     = [];
-        $this->kolom      = [];
-        $this->tmp        = [];
-
-        if (!is_dir($this->folder) && !mkdir($this->folder, 0750, true) && !is_dir($this->folder)) {
-            throw new RuntimeException("Folder ekspor tidak bisa dibuat: {$this->folder}");
-        }
-
-        try {
+        return $this->jalankanEkspor($folder, config('app.timezone') ?: 'UTC', function () use ($denganNama) {
             $this->skema();
             $sesiPeserta = $this->pesertaSesi();
             $this->sesi($sesiPeserta);
@@ -91,31 +64,10 @@ class EksporAnalitikService
             $this->tuk();
             $this->kerjakanUlang();
             $this->staf();
-        } catch (Throwable $e) {
-            foreach ($this->tmp as $f) {
-                @unlink($f);
-            }
-            throw $e;
-        }
-
-        // Semua file baru dipindahkan setelah semuanya selesai ditulis; manifest paling akhir = tanda ekspor lengkap.
-        @unlink($this->folder . '/manifest.json');
-        foreach ($this->tmp as $f) {
-            rename($f, substr($f, 0, -4));
-        }
-
-        file_put_contents($this->folder . '/manifest.json', json_encode([
-            'versi_format'  => self::VERSI_FORMAT,
-            'minhash_versi' => MinHash::VERSI,
-            'dibuat_pada'   => $this->sekarang->format('Y-m-d H:i:s'),
-            'zona_waktu'    => $this->zonaTujuan,
-            'dengan_nama'   => $denganNama,
+        }, [
+            'dengan_nama'       => $denganNama,
             'sesi_dilacak_dari' => AdminDashboardService::TRACK_FROM_SESSION_ID,
-            'tabel'         => $this->jumlah,
-            'kolom'         => $this->kolom,
-        ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
-
-        return $this->jumlah;
+        ]);
     }
 
     // ── Dimensi ───────────────────────────────────────────────────────────────
@@ -572,62 +524,6 @@ class EksporAnalitikService
     }
 
     // ── Pembantu ─────────────────────────────────────────────────────────────
-
-    /** @param iterable<array<string, mixed>> $baris */
-    private function tulis(string $nama, array $kolom, iterable $baris): void
-    {
-        $tmp = "{$this->folder}/{$nama}.csv.tmp";
-        $f   = fopen($tmp, 'w');
-        if ($f === false) {
-            throw new RuntimeException("Tidak bisa menulis {$tmp}");
-        }
-        $this->tmp[] = $tmp;
-
-        fputcsv($f, $kolom, ',', '"', '');
-        $n = 0;
-        foreach ($baris as $b) {
-            fputcsv($f, array_map(fn ($k) => $b[$k] ?? null, $kolom), ',', '"', '');
-            $n++;
-        }
-        fclose($f);
-
-        $this->jumlah[$nama] = $n;
-        $this->kolom[$nama]  = array_values($kolom);
-    }
-
-    /** Waktu yang ditulis aplikasi (zona APP_TIMEZONE) → zona analitik. */
-    private function waktu(mixed $nilai): ?string
-    {
-        if ($nilai === null || $nilai === '') {
-            return null;
-        }
-
-        return Carbon::parse((string) $nilai, $this->zonaSumber)->setTimezone($this->zonaTujuan)->format('Y-m-d H:i:s');
-    }
-
-    /** Jam yang diinput admin dalam waktu lokal: hanya dirapikan formatnya. */
-    private function jamLokal(mixed $nilai): ?string
-    {
-        return ($nilai === null || $nilai === '') ? null : Carbon::parse((string) $nilai)->format('Y-m-d H:i:s');
-    }
-
-    private function cuplikan(?string $html): string
-    {
-        $teks = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags(preg_replace('/<[^>]*>/', ' ', (string) $html) ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8')) ?? '');
-
-        if ($teks === '') {
-            return str_contains((string) $html, '<img') ? '[gambar]' : '';
-        }
-
-        return mb_strlen($teks) > 100 ? mb_substr($teks, 0, 97) . '...' : $teks;
-    }
-
-    private function rapikan(?string $teks): ?string
-    {
-        $teks = trim(preg_replace('/\s+/u', ' ', (string) $teks) ?? '');
-
-        return ($teks === '' || $teks === '-') ? null : $teks;
-    }
 
     private function kelompokUsia(mixed $tanggalLahir): ?string
     {

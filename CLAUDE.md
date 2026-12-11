@@ -579,6 +579,15 @@ CLAUDE.md di sana). Repo ini hanya menyediakan ekspornya; keduanya terhubung lew
   `tests/Feature/AnalitikEksporTest.php` (test gagal bila kolom berubah). Kolom/berkas baru → tambahkan di `KOLOM`
   (aman). Ganti nama/hapus/ubah arti kolom → naikkan `EksporAnalitikService::VERSI_FORMAT` + perbarui `kontrak.py`,
   rilis bersamaan. Ubah normalisasi/koefisien MinHash → naikkan `MinHash::VERSI` + `MINHASH_VERSI` di `kontrak.py`.
+- **Arsip CBT Edukia lama** (database cPanel `u1739916_cbt_edukia`, `_2`, `_3`, Jan 2025 – Apr 2026): sekali jalan dari
+  salinan dump yang dipulihkan ke MySQL **lokal** (bukan production): `php artisan analitik:ekspor-arsip 1=arsip_edukia_1
+  2=arsip_edukia_2 3=arsip_edukia_3 [--folder=] [--zona-sumber=Asia/Jakarta] [--dengan-nama]`
+  (`EksporArsipAnalitikService`, menulis lewat trait `Concerns\MenulisEkspor` yang sama). Format & kolom sama dengan
+  `analitik:ekspor` (manifest `"jenis": "arsip"`); berkas yang tidak ada di sistem lama (hasil, permohonan, wawancara, …)
+  hanya header. ID sesi/peserta digeser `n × 1.000.000` (ID lama bentrok dengan sistem sekarang; peserta tidak disatukan
+  karena No. Peserta lama dipakai ulang antar-database). Ujian PG & Esai lama satu ujian per sesi → dipasangkan per skema +
+  tanggal + irisan peserta. `grades.start_time/end_time` lama = WIB (bukan UTC). Akun uji (No. Peserta bukan pola
+  `KODE.batch.tahun.urut`) dan sesi tanpa peserta dibuang. Database CBT tidak diubah; pengolah memakai folder ini lewat `--arsip`.
 - Test: `php artisan test --filter=AnalitikEkspor`.
 
 ---

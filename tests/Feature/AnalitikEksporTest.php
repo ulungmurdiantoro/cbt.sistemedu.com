@@ -24,7 +24,7 @@ class AnalitikEksporTest extends TestCase
      * bila kolom ekspor berubah: ganti nama/hapus kolom → naikkan VERSI_FORMAT dan perbarui kontrak.py; kolom
      * baru → tambahkan di sini (pengolah lama tetap jalan).
      */
-    private const KOLOM = [
+    public const KOLOM = [
         'skema' => ['skema_id', 'kode', 'kode_skema', 'judul'],
         'peserta_sesi' => ['sesi_id', 'peserta_id'],
         'sesi' => ['sesi_id', 'judul', 'skema_id', 'kode_batch', 'mulai', 'selesai', 'ada_wawancara', 'verifikasi_tuk', 'ujian_pg_id', 'ujian_esai_id', 'ujian_praktik_id', 'ujian_praktik2_id', 'pengambil_keputusan_id', 'jumlah_peserta', 'dilacak', 'remidi', 'bobot_tulis', 'proporsi_pg', 'bobot_wawancara', 'bobot_praktik_1', 'bobot_praktik_2', 'nilai_lulus', 'komposisi_beku'],
