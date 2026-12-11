@@ -165,6 +165,25 @@ class DashboardTugasTest extends TestCase
             ->assertSeeInHtml('Lihat Dashboard');
     }
 
+    public function test_approval_email_explains_ujian_praktik_instead_of_upload_tugas(): void
+    {
+        // Berlaku juga untuk skema yang wajib Upload Tugas (SPMI) dan yang dikecualikan (LEM)
+        foreach (['SPMI', 'LEM'] as $code) {
+            $app     = $this->application($code);
+            $praktik = $this->makeExam($app->classroom, \App\Models\Exam::TYPE_PRAKTIK, 120);
+            $praktik->forceFill(['praktik_panduan' => 'Panduan', 'praktik_template_path' => 'praktik_templates/x.zip'])->save();
+            $app->examSession->forceFill(['exam_id_praktik' => $praktik->id])->save();
+            $app->load(['participant', 'classroom', 'examSession', 'student']);
+
+            (new ApplicationApprovedMail($app))
+                ->assertSeeInHtml('Ujian Praktik/Keterampilan')
+                ->assertSeeInHtml('tidak perlu mengunggah tugas sebelum ujian')
+                ->assertDontSeeInHtml('Wajib Upload Tugas')
+                ->assertDontSeeInHtml('Upload Tugas di Dashboard')
+                ->assertSeeInHtml('Lihat Dashboard');
+        }
+    }
+
     public function test_not_shown_for_unapproved_or_exempt_skema(): void
     {
         $submitted = $this->application(status: 'submitted');

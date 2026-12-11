@@ -11,7 +11,19 @@ Selamat! Permohonan sertifikasi Anda telah **disetujui**. Akun ujian Anda sudah 
 Gunakan nomor ini untuk login di halaman ujian.
 @endcomponent
 
-@if($application->student?->requiresTugasFor($application->exam_session_id))
+@php
+$praktik = $application->exam_session_id ? \App\Support\UjianPraktik::parts($application->exam_session_id) : [];
+$wajibTugas = $praktik === [] && $application->student?->requiresTugas();
+@endphp
+@if($praktik !== [])
+@component('mail::panel')
+**Ujian Praktik/Keterampilan**
+
+Sesi Anda memiliki Ujian Praktik/Keterampilan, jadi **tidak perlu mengunggah tugas sebelum ujian**.
+Ujian ini dikerjakan pada jadwal ujian: login di halaman ujian dengan No. Peserta di atas, lalu buka kartu Ujian Praktik/Keterampilan.
+Panduan dan template baru dapat dibuka setelah Anda menekan **Mulai**, dan hasilnya diunggah sebelum waktunya habis.
+@endcomponent
+@elseif($wajibTugas)
 @component('mail::panel')
 **Wajib Upload Tugas Sebelum Ujian**
 
@@ -30,7 +42,7 @@ Unggah melalui kotak **Upload Tugas** di Dashboard Peserta, atau setelah login u
 @endcomponent
 
 @component('mail::button', ['url' => config('app.url') . '/peserta/dashboard', 'color' => 'green'])
-{{ $application->student?->requiresTugasFor($application->exam_session_id) ? 'Upload Tugas di Dashboard' : 'Lihat Dashboard' }}
+{{ $wajibTugas ? 'Upload Tugas di Dashboard' : 'Lihat Dashboard' }}
 @endcomponent
 
 Salam,<br>
