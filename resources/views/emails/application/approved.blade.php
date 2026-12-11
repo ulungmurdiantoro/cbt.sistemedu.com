@@ -30,7 +30,7 @@ Tanggal: **{{ $mulai->translatedFormat('l, j F Y') }}**
 @endif
 @if($tulis !== '')
 1. **Sesi pagi**{{ $mulai ? ', mulai pukul ' . $mulai->format('H.i') . ' WIB' : '' }} — Ujian Tulis ({{ $tulis }})
-2. **Sesi siang, pukul 13.00 WIB** (setelah ishoma) — Ujian Praktik/Keterampilan
+2. **Sesi siang** (setelah ishoma) — Ujian Praktik/Keterampilan
 @else
 **{{ $mulai ? 'Pukul ' . $mulai->format('H.i') . ' WIB' : 'Sesuai jadwal sesi' }}** — Ujian Praktik/Keterampilan
 @endif

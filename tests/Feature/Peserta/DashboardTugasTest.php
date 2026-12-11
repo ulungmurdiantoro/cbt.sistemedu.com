@@ -178,7 +178,7 @@ class DashboardTugasTest extends TestCase
             (new ApplicationApprovedMail($app))
                 ->assertSeeInHtml('Jadwal Ujian')
                 ->assertSeeInHtml('Ujian Tulis')
-                ->assertSeeInHtml('13.00 WIB')
+                ->assertSeeInHtml('setelah ishoma')
                 ->assertSeeInHtml('Ujian Praktik/Keterampilan')
                 ->assertDontSeeInHtml('Wajib Upload Tugas')
                 ->assertDontSeeInHtml('Upload Tugas di Dashboard')
