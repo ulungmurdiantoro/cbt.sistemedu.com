@@ -16,12 +16,24 @@ $praktik = $application->exam_session_id ? \App\Support\UjianPraktik::parts($app
 $wajibTugas = $praktik === [] && $application->student?->requiresTugas();
 @endphp
 @if($praktik !== [])
+@php
+$sesi  = $application->examSession;
+$tulis = implode(' + ', array_filter([$sesi?->exam_id_pg ? 'Pilihan Ganda' : null, $sesi?->exam_id_esai ? 'Esai' : null]));
+$mulai = $sesi?->start_time ? \Illuminate\Support\Carbon::parse($sesi->start_time)->locale('id') : null;
+@endphp
 @component('mail::panel')
-**Ujian Praktik/Keterampilan**
+**Jadwal Ujian**
 
-Sesi Anda memiliki Ujian Praktik/Keterampilan, jadi **tidak perlu mengunggah tugas sebelum ujian**.
-Ujian ini dikerjakan pada jadwal ujian: login di halaman ujian dengan No. Peserta di atas, lalu buka kartu Ujian Praktik/Keterampilan.
-Panduan dan template baru dapat dibuka setelah Anda menekan **Mulai**, dan hasilnya diunggah sebelum waktunya habis.
+@if($mulai)
+Tanggal: **{{ $mulai->translatedFormat('l, j F Y') }}**
+
+@endif
+@if($tulis !== '')
+1. **Sesi pagi**{{ $mulai ? ', mulai pukul ' . $mulai->format('H.i') . ' WIB' : '' }} — Ujian Tulis ({{ $tulis }})
+2. **Sesi siang, pukul 13.00 WIB** (setelah ishoma) — Ujian Praktik/Keterampilan
+@else
+**{{ $mulai ? 'Pukul ' . $mulai->format('H.i') . ' WIB' : 'Sesuai jadwal sesi' }}** — Ujian Praktik/Keterampilan
+@endif
 @endcomponent
 @elseif($wajibTugas)
 @component('mail::panel')

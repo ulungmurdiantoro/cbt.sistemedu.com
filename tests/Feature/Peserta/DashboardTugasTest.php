@@ -176,8 +176,10 @@ class DashboardTugasTest extends TestCase
             $app->load(['participant', 'classroom', 'examSession', 'student']);
 
             (new ApplicationApprovedMail($app))
+                ->assertSeeInHtml('Jadwal Ujian')
+                ->assertSeeInHtml('Ujian Tulis')
+                ->assertSeeInHtml('13.00 WIB')
                 ->assertSeeInHtml('Ujian Praktik/Keterampilan')
-                ->assertSeeInHtml('tidak perlu mengunggah tugas sebelum ujian')
                 ->assertDontSeeInHtml('Wajib Upload Tugas')
                 ->assertDontSeeInHtml('Upload Tugas di Dashboard')
                 ->assertSeeInHtml('Lihat Dashboard');
