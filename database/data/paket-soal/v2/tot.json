@@ -1,0 +1,242 @@
+{
+ "key": "tot",
+ "classroom_code": "ToT",
+ "nama": "Training of Trainer (ToT) Outcome Based Education (OBE)",
+ "sumber": {
+  "praktik": "Contoh RPS OBE.docx (contoh jawaban dari pengguna); soal & rubrik disusun 14 Des 2026"
+ },
+ "komposisi": {
+  "bobot_ujian_tulis": 70,
+  "proporsi_pg": 65,
+  "bobot_wawancara": 22.5,
+  "bobot_praktik_1": 7.5,
+  "bobot_praktik_2": 0,
+  "nilai_kelulusan": 60
+ },
+ "praktik": {
+  "template": "tot.docx",
+  "template_name": "Ujian Praktik Keterampilan V2 - Training of Trainer OBE.docx",
+  "duration": 120,
+  "panduan": "Ujian Praktik/Keterampilan — Training of Trainer (ToT) Outcome Based Education (OBE)\nDurasi 120 menit. Penyusunan RPS berbasis OBE, penetapan bobot capaian, dan evaluasi ketercapaian CPMK/CPL.\n\nSkenario: Program studi Anda sedang menyelaraskan seluruh Rencana Pembelajaran Semester (RPS) dengan pendekatan Outcome Based Education (OBE) menjelang akreditasi. Sebagai dosen yang telah mengikuti ToT OBE, Anda diminta (1) menyusun RPS berbasis OBE untuk satu mata kuliah yang Anda ampu (atau yang relevan dengan bidang Anda, minimal 2 sks), (2) menjelaskan dasar penetapan bobot capaian pembelajarannya, dan (3) membantu ketua program studi mengevaluasi ketercapaian CPMK dan CPL mata kuliah Statistika Bisnis dari data semester lalu.\n\nTugas 1 — Menyusun RPS berbasis OBE (Lembar Kerja Bagian A, ± 70 menit)\na. Identitas mata kuliah: fakultas, rumpun ilmu, program studi, nama dan kode mata kuliah, semester, sks, model pertemuan, dan pengesahan (cukup nama).\nb. CPL program studi yang dibebankan pada mata kuliah (minimal 2) beserta kode dan kontribusinya.\nc. CPMK (minimal 3) lengkap dengan ranah (S/P/K) dan relasi ke CPL; Sub-CPMK (minimal 6) yang terukur (kata kerja operasional) dengan relasi ke CPMK dan bobot terhadap nilai akhir (total 100%).\nd. Peta sumbangan Sub-CPMK terhadap CPMK, deskripsi mata kuliah, serta sumber belajar (buku, hasil penelitian/PkM, dan sumber daring).\ne. Rencana pembelajaran mingguan 16 pertemuan (termasuk UTS dan UAS): Sub-CPMK, bahan kajian, bentuk dan metode pembelajaran berpusat pada mahasiswa (mis. case method, team-based project) untuk kegiatan proses belajar (KPB) dan penugasan (KPM), alokasi waktu sesuai sks, teknik dan indikator penilaian, serta bobot. Pertemuan berurutan dengan Sub-CPMK yang sama boleh digabung dalam satu baris (mis. 3–4).\nf. Deskripsi penilaian (komponen, deskripsi, Sub-CPMK yang diukur, bobot) dan satu rubrik penilaian untuk asesmen utama (tugas, proyek, atau UAS).\n\nTugas 2 — Menjelaskan penetapan bobot OBE (Lembar Kerja Bagian B, ± 20 menit)\na. Jelaskan hubungan hierarkis CPL – CPMK – Sub-CPMK pada RPS Anda (boleh dalam bentuk bagan atau daftar).\nb. Beri skor 1–5 setiap Sub-CPMK pada empat pertimbangan (relevansi, kompleksitas, kedalaman dan keluasan, bukti asesmen) dan tunjukkan bagaimana skor itu mendasari bobot Sub-CPMK.\nc. Hitung bobot internal Sub-CPMK → CPMK dan CPMK → CPL (total 100% per CPMK dan per CPL), lengkap dengan langkah hitung.\n\nTugas 3 — Menghitung dan mengevaluasi ketercapaian (Lembar Kerja Bagian C (pakai Data Kasus Statistika Bisnis), ± 30 menit)\na. Periksa konsistensi Peta Sumbangan Sub-CPMK → CPMK yang disusun dosen (Tabel K-3) terhadap bobot di Tabel K-2; tunjukkan bagian yang tidak konsisten dan perbaikannya.\nb. Hitung ketercapaian setiap CPMK dan CPL dengan bobot internal (tulis rumus dan langkah hitung, dua desimal).\nc. Bandingkan dengan target ketercapaian 70; tentukan CPMK/CPL yang belum tercapai dan Sub-CPMK penyebabnya.\nd. Susun rencana tindak lanjut perbaikan berkelanjutan (CQI) untuk semester berikutnya: perbaikan RPS, metode/media pembelajaran, dan instrumen penilaian.\n\nData Kasus Statistika Bisnis (Tugas 3) dan seluruh lembar kerja ada di template (file Word). Kerjakan langsung di file tersebut.\n- Boleh memakai RPS lama Anda sebagai bahan, tetapi isi lembar kerja harus disusun ulang sesuai format template ini.\n- Baris tabel boleh ditambah atau digabung bila perlu. Tuliskan asumsi yang Anda pakai.\n- Simpan dengan nama Nama_No Peserta_ToT.docx (atau PDF), lalu unggah sebelum waktu unggah habis. Satu berkas saja.",
+  "rubrik": "<p><strong>RUBRIK PENILAIAN</strong></p>\n<table><tr><th>Nilai</th><th>Label</th><th>Patokan umum</th></tr><tr><td>76-100</td><td>Sepenuhnya Kompeten</td><td>Semua poin kunci terpenuhi dengan benar.</td></tr><tr><td>51-75</td><td>Kompeten dengan Catatan</td><td>Semua gerbang kritis terpenuhi; kekurangan kecil pada poin non-kritis.</td></tr><tr><td>26-50</td><td>Belum Kompeten</td><td>Satu gerbang kritis gagal, ATAU kekurangan lebih banyak dari batas pita 51-75.</td></tr><tr><td>0-25</td><td>Belum Kompeten</td><td>Sebagian besar poin kunci salah atau tidak dikerjakan.</td></tr></table>\n<p><strong>Identitas MK, CPL, CPMK, Sub-CPMK &amp; Peta Sumbangan</strong></p><table><tr><td>Unit</td><td>SP.ToT.001.01 Mendesain Program Pembelajaran OBE; SP.ToT.002.01 Menyusun RPS dan Bahan Ajar OBE</td></tr><tr><td>Sumber bukti</td><td>Lembar Kerja Bagian A1–A7</td></tr><tr><td>Poin kunci</td><td>Identitas mata kuliah lengkap (prodi, kode, semester, sks, model pertemuan, pengesahan)<br>CPL yang dibebankan relevan dengan mata kuliah, memakai kode CPL prodi, dan kontribusinya dinyatakan<br>Setiap CPMK berelasi ke CPL, ranah (S/P/K) tepat, kontribusi CPMK total 100%<br>Sub-CPMK terukur (kata kerja operasional, satu kemampuan per rumusan), berelasi ke CPMK, bobot total 100%<br>Peta sumbangan Sub-CPMK → CPMK konsisten dengan relasi dan bobot pada tabel Sub-CPMK (100% per CPMK)<br>Deskripsi mata kuliah dan sumber belajar (termasuk hasil penelitian/PkM dan sumber daring) relevan</td></tr><tr><td>Gerbang kritis</td><td>Ada CPMK tanpa relasi ke CPL atau Sub-CPMK tanpa relasi ke CPMK (keselarasan hierarkis terputus) → nilai maksimal 50</td></tr></table><table><tr><th>Nilai</th><th>Deskriptor</th></tr><tr><td>76-100</td><td>Hierarki CPL–CPMK–Sub-CPMK utuh dan konsisten, rumusan terukur, bobot total 100%, peta sumbangan konsisten.</td></tr><tr><td>51-75</td><td>Gerbang kritis terpenuhi; kekurangan kecil, mis. 1–2 rumusan kurang terukur, ranah kurang tepat, atau satu angka peta tidak sesuai.</td></tr><tr><td>26-50</td><td>Gerbang kritis gagal, ATAU bobot/peta tidak berjumlah 100% dan banyak rumusan tidak terukur.</td></tr><tr><td>0-25</td><td>Sebagian besar tidak diisi atau tidak mencerminkan rancangan OBE.</td></tr></table>\n<p><strong>Rencana Pembelajaran Mingguan</strong></p><table><tr><td>Unit</td><td>SP.ToT.003.01 Merencanakan Pembelajaran OBE; SP.ToT.004.01 Melaksanakan Pembelajaran OBE</td></tr><tr><td>Sumber bukti</td><td>Lembar Kerja Bagian A8</td></tr><tr><td>Poin kunci</td><td>16 pertemuan termasuk UTS dan UAS; setiap pertemuan ditautkan ke Sub-CPMK<br>Bahan kajian runtut dan mendukung Sub-CPMK<br>Metode berpusat pada mahasiswa (mis. case method, team-based project, PjBL) sesuai ranah Sub-CPMK; KPB dan KPM (penugasan terstruktur &amp; mandiri) dibedakan<br>Alokasi waktu konsisten dengan beban sks (1 sks ≈ 45 jam per semester, mis. 50 menit tatap muka + 60 menit penugasan terstruktur + 60 menit mandiri per minggu)<br>Teknik dan indikator penilaian per pertemuan jelas; bobot mingguan total 100% dan sesuai bobot Sub-CPMK</td></tr><tr><td>Gerbang kritis</td><td>Pertemuan tidak ditautkan ke Sub-CPMK (rencana mingguan lepas dari capaian pembelajaran) → nilai maksimal 50</td></tr></table><table><tr><th>Nilai</th><th>Deskriptor</th></tr><tr><td>76-100</td><td>Rencana mingguan lengkap, selaras dengan Sub-CPMK, metode SCL tepat, waktu sesuai sks, penilaian dan bobot konsisten.</td></tr><tr><td>51-75</td><td>Gerbang kritis terpenuhi; kekurangan kecil, mis. alokasi waktu beberapa pertemuan tidak sesuai sks atau indikator penilaian kurang spesifik.</td></tr><tr><td>26-50</td><td>Gerbang kritis gagal, ATAU metode didominasi ceramah tanpa penugasan dan bobot mingguan tidak berjumlah 100%.</td></tr><tr><td>0-25</td><td>Sebagian besar pertemuan tidak diisi.</td></tr></table>\n<p><strong>Rencana Penilaian &amp; Rubrik</strong></p><table><tr><td>Unit</td><td>SP.ToT.002.01 Menyusun RPS dan Bahan Ajar OBE; SP.ToT.005.01 Mengevaluasi Hasil Pembelajaran OBE</td></tr><tr><td>Sumber bukti</td><td>Lembar Kerja Bagian A9–A10</td></tr><tr><td>Poin kunci</td><td>Setiap komponen penilaian dipetakan ke Sub-CPMK; total 100%; konsisten dengan bobot Sub-CPMK dan rencana mingguan (tanpa penghitungan ganda)<br>Teknik penilaian sesuai ranah (observasi untuk sikap, tes untuk pengetahuan, unjuk kerja/proyek untuk keterampilan)<br>Rubrik memuat kriteria yang jelas, level/rentang skor berjenjang dengan deskriptor yang dapat diamati, dan bobot kriteria</td></tr><tr><td>Gerbang kritis</td><td>Tidak ada rubrik, ATAU komponen penilaian tidak ditautkan ke Sub-CPMK → nilai maksimal 50</td></tr></table><table><tr><th>Nilai</th><th>Deskriptor</th></tr><tr><td>76-100</td><td>Penilaian terpetakan ke Sub-CPMK, total 100%, konsisten; rubrik lengkap dan dapat dipakai menilai.</td></tr><tr><td>51-75</td><td>Gerbang kritis terpenuhi; kekurangan kecil, mis. deskriptor satu level kurang jelas atau bobot sedikit berbeda dari rencana mingguan.</td></tr><tr><td>26-50</td><td>Gerbang kritis gagal, ATAU bobot penilaian tidak konsisten di banyak komponen.</td></tr><tr><td>0-25</td><td>Sebagian besar tidak diisi.</td></tr></table>\n<p><strong>Penetapan Bobot Sub-CPMK → CPMK → CPL</strong></p><table><tr><td>Unit</td><td>SP.ToT.001.01 Mendesain Program Pembelajaran OBE; SP.ToT.005.01 Mengevaluasi Hasil Pembelajaran OBE</td></tr><tr><td>Sumber bukti</td><td>Lembar Kerja Bagian B1–B4</td></tr><tr><td>Poin kunci</td><td>Hubungan hierarkis dijelaskan: perencanaan dari CPL ke Sub-CPMK, pengukuran dari Sub-CPMK ke CPL<br>Skor empat pertimbangan (relevansi, kompleksitas, kedalaman &amp; keluasan, bukti asesmen) diisi dan menjadi dasar bobot Sub-CPMK (normalisasi atau alasan penyesuaian)<br>Bobot internal Sub-CPMK → CPMK = bobot Sub-CPMK ÷ jumlah bobot Sub-CPMK pendukung; total 100% per CPMK<br>Bobot internal CPMK → CPL dihitung dengan cara yang sama; total 100% per CPL; konsisten dengan Bagian A</td></tr><tr><td>Gerbang kritis</td><td>Bobot internal tidak dinormalisasi (total per CPMK/CPL ≠ 100%) atau tidak konsisten dengan bobot di RPS → nilai maksimal 50</td></tr></table><table><tr><th>Nilai</th><th>Deskriptor</th></tr><tr><td>76-100</td><td>Penjelasan runtut, dasar bobot jelas, seluruh bobot internal benar dan konsisten dengan RPS.</td></tr><tr><td>51-75</td><td>Gerbang kritis terpenuhi; kekurangan kecil, mis. alasan pertimbangan kurang rinci atau salah pembulatan.</td></tr><tr><td>26-50</td><td>Gerbang kritis gagal, ATAU skor pertimbangan tidak dikaitkan dengan bobot.</td></tr><tr><td>0-25</td><td>Sebagian besar tidak diisi.</td></tr></table>\n<p><strong>Perhitungan Ketercapaian &amp; Tindak Lanjut (CQI)</strong></p><table><tr><td>Unit</td><td>SP.ToT.005.01 Mengevaluasi Hasil Pembelajaran OBE; SP.ToT.006.01 Mengembangkan Program Pembelajaran OBE</td></tr><tr><td>Sumber bukti</td><td>Lembar Kerja Bagian C1–C4 (Data Kasus Statistika Bisnis)</td></tr><tr><td>Poin kunci</td><td>C1: menemukan 2 ketidaksesuaian peta — CPMK 1 (Sub-CPMK 1 &amp; 2 seharusnya 40% &amp; 60%) dan CPMK 3 (Sub-CPMK 4 &amp; 5 seharusnya 57,14% &amp; 42,86%)<br>C2: CPMK 1 = 77,20; CPMK 2 = 68,00; CPMK 3 = 65,43; CPMK 4 = 77,00; CPL 3 = 73,75; CPL 6 = 70,25 (±0,05), dengan rumus dan langkah hitung<br>C3: CPMK 2 dan CPMK 3 belum tercapai; penyebab Sub-CPMK 3 dan terutama Sub-CPMK 5 (58); CPL tercapai tetapi CPL 6 nyaris di batas<br>C4: tindak lanjut CQI spesifik pada Sub-CPMK 5 dan 3 (metode/media, instrumen &amp; rubrik, remedial) dengan penanggung jawab, waktu, dan indikator keberhasilan</td></tr><tr><td>Gerbang kritis</td><td>Ketercapaian dihitung tanpa bobot internal (mis. rata-rata biasa, atau bobot nilai akhir dipakai langsung tanpa normalisasi) → nilai maksimal 50</td></tr></table><table><tr><th>Nilai</th><th>Deskriptor</th></tr><tr><td>76-100</td><td>Ketidaksesuaian ditemukan, seluruh hasil hitung benar, evaluasi tepat, tindak lanjut spesifik dan terukur.</td></tr><tr><td>51-75</td><td>Gerbang kritis terpenuhi; kekurangan kecil, mis. hanya satu ketidaksesuaian ditemukan, 1–2 hasil salah pembulatan, atau tindak lanjut kurang terukur.</td></tr><tr><td>26-50</td><td>Gerbang kritis gagal, ATAU evaluasi CPMK/CPL yang belum tercapai salah.</td></tr><tr><td>0-25</td><td>Sebagian besar tidak dikerjakan.</td></tr></table>\n<p><strong>KUNCI JAWABAN BAGIAN C (DATA KASUS STATISTIKA BISNIS)</strong></p><table><tr><th>Butir</th><th>Jawaban acuan</th></tr><tr><td>C1 Konsistensi peta</td><td>Bobot internal = bobot Sub-CPMK ÷ jumlah bobot Sub-CPMK pendukung CPMK itu. CPMK 1: Sub-CPMK 1 = 10/25 = 40% dan Sub-CPMK 2 = 15/25 = 60% (bukan 50%/50%). CPMK 3: Sub-CPMK 4 = 20/35 = 57,14% dan Sub-CPMK 5 = 15/35 = 42,86% (bukan 55%/45%). CPMK 2 dan CPMK 4 sudah benar (100%).</td></tr><tr><td>C2 Ketercapaian CPMK</td><td>K(CPMK) = Σ w × K(Sub). CPMK 1 = 0,40 × 82 + 0,60 × 74 = 77,20; CPMK 2 = 68,00; CPMK 3 = (20 × 71 + 15 × 58) ÷ 35 = 65,43; CPMK 4 = 77,00.</td></tr><tr><td>C2 Ketercapaian CPL</td><td>Bobot internal CPMK → CPL: CPL 3 = CPMK 1 25/40 = 62,5% dan CPMK 2 15/40 = 37,5%; CPL 6 = CPMK 3 35/60 = 58,33% dan CPMK 4 25/60 = 41,67%. K(CPL 3) = 0,625 × 77,20 + 0,375 × 68,00 = 73,75; K(CPL 6) = 0,5833 × 65,43 + 0,4167 × 77,00 = 70,25 (sama dengan menghitung langsung dari Sub-CPMK: 2950/40 dan 4215/60). Toleransi pembulatan ±0,05.</td></tr><tr><td>C3 Evaluasi</td><td>Belum tercapai (&lt; 70): CPMK 2 (68,00) dan CPMK 3 (65,43). Penyebab: Sub-CPMK 3 (68) dan terutama Sub-CPMK 5 (58, terendah). CPL 3 (73,75) dan CPL 6 (70,25) tercapai, tetapi CPL 6 nyaris di batas dan menutupi CPMK 3 yang belum tercapai — ketercapaian CPL saja tidak cukup untuk menyimpulkan pembelajaran berhasil.</td></tr><tr><td>C4 Tindak lanjut</td><td>Contoh: Sub-CPMK 5 — tambah latihan studi kasus regresi dengan data nyata (case method), media perangkat lunak statistik, asesmen formatif + umpan balik sebelum ujian, telaah butir soal/rubrik regresi, remedial terarah; Sub-CPMK 3 — latihan terstruktur peluang/distribusi. Dituangkan ke revisi RPS semester berikutnya dengan penanggung jawab, waktu, dan indikator keberhasilan (mis. rerata Sub-CPMK 5 ≥ 70).</td></tr></table>\n<p><strong>REKAPITULASI NILAI</strong></p><table><tr><th>Aspek</th><th>Bobot</th></tr><tr><td>Identitas MK, CPL, CPMK, Sub-CPMK &amp; Peta Sumbangan</td><td>25%</td></tr><tr><td>Rencana Pembelajaran Mingguan</td><td>20%</td></tr><tr><td>Rencana Penilaian &amp; Rubrik</td><td>15%</td></tr><tr><td>Penetapan Bobot Sub-CPMK → CPMK → CPL</td><td>15%</td></tr><tr><td>Perhitungan Ketercapaian &amp; Tindak Lanjut (CQI)</td><td>25%</td></tr><tr><td>Nilai (Jumlah Nilai × Bobot)</td><td>100%</td></tr></table>",
+  "aspek": [
+   {
+    "no": 1,
+    "nama": "Identitas MK, CPL, CPMK, Sub-CPMK & Peta Sumbangan",
+    "kelompok": "Tugas 1: Menyusun RPS berbasis OBE (60%)",
+    "bobot": 25,
+    "sumber": "Lembar Kerja Bagian A1–A7",
+    "poin_kunci": [
+     "Identitas mata kuliah lengkap (prodi, kode, semester, sks, model pertemuan, pengesahan)",
+     "CPL yang dibebankan relevan dengan mata kuliah, memakai kode CPL prodi, dan kontribusinya dinyatakan",
+     "Setiap CPMK berelasi ke CPL, ranah (S/P/K) tepat, kontribusi CPMK total 100%",
+     "Sub-CPMK terukur (kata kerja operasional, satu kemampuan per rumusan), berelasi ke CPMK, bobot total 100%",
+     "Peta sumbangan Sub-CPMK → CPMK konsisten dengan relasi dan bobot pada tabel Sub-CPMK (100% per CPMK)",
+     "Deskripsi mata kuliah dan sumber belajar (termasuk hasil penelitian/PkM dan sumber daring) relevan"
+    ],
+    "gerbang": [
+     "Ada CPMK tanpa relasi ke CPL atau Sub-CPMK tanpa relasi ke CPMK (keselarasan hierarkis terputus)"
+    ],
+    "maks_gerbang": 50,
+    "kriteria": [
+     {
+      "min": 76,
+      "max": 100,
+      "label": "Sepenuhnya Kompeten",
+      "deskripsi": "Hierarki CPL–CPMK–Sub-CPMK utuh dan konsisten, rumusan terukur, bobot total 100%, peta sumbangan konsisten."
+     },
+     {
+      "min": 51,
+      "max": 75,
+      "label": "Kompeten dengan Catatan",
+      "deskripsi": "Gerbang kritis terpenuhi; kekurangan kecil, mis. 1–2 rumusan kurang terukur, ranah kurang tepat, atau satu angka peta tidak sesuai."
+     },
+     {
+      "min": 26,
+      "max": 50,
+      "label": "Belum Kompeten",
+      "deskripsi": "Gerbang kritis gagal, ATAU bobot/peta tidak berjumlah 100% dan banyak rumusan tidak terukur."
+     },
+     {
+      "min": 0,
+      "max": 25,
+      "label": "Belum Kompeten",
+      "deskripsi": "Sebagian besar tidak diisi atau tidak mencerminkan rancangan OBE."
+     }
+    ]
+   },
+   {
+    "no": 2,
+    "nama": "Rencana Pembelajaran Mingguan",
+    "kelompok": "Tugas 1: Menyusun RPS berbasis OBE (60%)",
+    "bobot": 20,
+    "sumber": "Lembar Kerja Bagian A8",
+    "poin_kunci": [
+     "16 pertemuan termasuk UTS dan UAS; setiap pertemuan ditautkan ke Sub-CPMK",
+     "Bahan kajian runtut dan mendukung Sub-CPMK",
+     "Metode berpusat pada mahasiswa (mis. case method, team-based project, PjBL) sesuai ranah Sub-CPMK; KPB dan KPM (penugasan terstruktur & mandiri) dibedakan",
+     "Alokasi waktu konsisten dengan beban sks (1 sks ≈ 45 jam per semester, mis. 50 menit tatap muka + 60 menit penugasan terstruktur + 60 menit mandiri per minggu)",
+     "Teknik dan indikator penilaian per pertemuan jelas; bobot mingguan total 100% dan sesuai bobot Sub-CPMK"
+    ],
+    "gerbang": [
+     "Pertemuan tidak ditautkan ke Sub-CPMK (rencana mingguan lepas dari capaian pembelajaran)"
+    ],
+    "maks_gerbang": 50,
+    "kriteria": [
+     {
+      "min": 76,
+      "max": 100,
+      "label": "Sepenuhnya Kompeten",
+      "deskripsi": "Rencana mingguan lengkap, selaras dengan Sub-CPMK, metode SCL tepat, waktu sesuai sks, penilaian dan bobot konsisten."
+     },
+     {
+      "min": 51,
+      "max": 75,
+      "label": "Kompeten dengan Catatan",
+      "deskripsi": "Gerbang kritis terpenuhi; kekurangan kecil, mis. alokasi waktu beberapa pertemuan tidak sesuai sks atau indikator penilaian kurang spesifik."
+     },
+     {
+      "min": 26,
+      "max": 50,
+      "label": "Belum Kompeten",
+      "deskripsi": "Gerbang kritis gagal, ATAU metode didominasi ceramah tanpa penugasan dan bobot mingguan tidak berjumlah 100%."
+     },
+     {
+      "min": 0,
+      "max": 25,
+      "label": "Belum Kompeten",
+      "deskripsi": "Sebagian besar pertemuan tidak diisi."
+     }
+    ]
+   },
+   {
+    "no": 3,
+    "nama": "Rencana Penilaian & Rubrik",
+    "kelompok": "Tugas 1: Menyusun RPS berbasis OBE (60%)",
+    "bobot": 15,
+    "sumber": "Lembar Kerja Bagian A9–A10",
+    "poin_kunci": [
+     "Setiap komponen penilaian dipetakan ke Sub-CPMK; total 100%; konsisten dengan bobot Sub-CPMK dan rencana mingguan (tanpa penghitungan ganda)",
+     "Teknik penilaian sesuai ranah (observasi untuk sikap, tes untuk pengetahuan, unjuk kerja/proyek untuk keterampilan)",
+     "Rubrik memuat kriteria yang jelas, level/rentang skor berjenjang dengan deskriptor yang dapat diamati, dan bobot kriteria"
+    ],
+    "gerbang": [
+     "Tidak ada rubrik, ATAU komponen penilaian tidak ditautkan ke Sub-CPMK"
+    ],
+    "maks_gerbang": 50,
+    "kriteria": [
+     {
+      "min": 76,
+      "max": 100,
+      "label": "Sepenuhnya Kompeten",
+      "deskripsi": "Penilaian terpetakan ke Sub-CPMK, total 100%, konsisten; rubrik lengkap dan dapat dipakai menilai."
+     },
+     {
+      "min": 51,
+      "max": 75,
+      "label": "Kompeten dengan Catatan",
+      "deskripsi": "Gerbang kritis terpenuhi; kekurangan kecil, mis. deskriptor satu level kurang jelas atau bobot sedikit berbeda dari rencana mingguan."
+     },
+     {
+      "min": 26,
+      "max": 50,
+      "label": "Belum Kompeten",
+      "deskripsi": "Gerbang kritis gagal, ATAU bobot penilaian tidak konsisten di banyak komponen."
+     },
+     {
+      "min": 0,
+      "max": 25,
+      "label": "Belum Kompeten",
+      "deskripsi": "Sebagian besar tidak diisi."
+     }
+    ]
+   },
+   {
+    "no": 4,
+    "nama": "Penetapan Bobot Sub-CPMK → CPMK → CPL",
+    "kelompok": "Tugas 2: Menjelaskan penetapan bobot OBE (15%)",
+    "bobot": 15,
+    "sumber": "Lembar Kerja Bagian B1–B4",
+    "poin_kunci": [
+     "Hubungan hierarkis dijelaskan: perencanaan dari CPL ke Sub-CPMK, pengukuran dari Sub-CPMK ke CPL",
+     "Skor empat pertimbangan (relevansi, kompleksitas, kedalaman & keluasan, bukti asesmen) diisi dan menjadi dasar bobot Sub-CPMK (normalisasi atau alasan penyesuaian)",
+     "Bobot internal Sub-CPMK → CPMK = bobot Sub-CPMK ÷ jumlah bobot Sub-CPMK pendukung; total 100% per CPMK",
+     "Bobot internal CPMK → CPL dihitung dengan cara yang sama; total 100% per CPL; konsisten dengan Bagian A"
+    ],
+    "gerbang": [
+     "Bobot internal tidak dinormalisasi (total per CPMK/CPL ≠ 100%) atau tidak konsisten dengan bobot di RPS"
+    ],
+    "maks_gerbang": 50,
+    "kriteria": [
+     {
+      "min": 76,
+      "max": 100,
+      "label": "Sepenuhnya Kompeten",
+      "deskripsi": "Penjelasan runtut, dasar bobot jelas, seluruh bobot internal benar dan konsisten dengan RPS."
+     },
+     {
+      "min": 51,
+      "max": 75,
+      "label": "Kompeten dengan Catatan",
+      "deskripsi": "Gerbang kritis terpenuhi; kekurangan kecil, mis. alasan pertimbangan kurang rinci atau salah pembulatan."
+     },
+     {
+      "min": 26,
+      "max": 50,
+      "label": "Belum Kompeten",
+      "deskripsi": "Gerbang kritis gagal, ATAU skor pertimbangan tidak dikaitkan dengan bobot."
+     },
+     {
+      "min": 0,
+      "max": 25,
+      "label": "Belum Kompeten",
+      "deskripsi": "Sebagian besar tidak diisi."
+     }
+    ]
+   },
+   {
+    "no": 5,
+    "nama": "Perhitungan Ketercapaian & Tindak Lanjut (CQI)",
+    "kelompok": "Tugas 3: Menghitung dan mengevaluasi ketercapaian (25%)",
+    "bobot": 25,
+    "sumber": "Lembar Kerja Bagian C1–C4 (Data Kasus Statistika Bisnis)",
+    "poin_kunci": [
+     "C1: menemukan 2 ketidaksesuaian peta — CPMK 1 (Sub-CPMK 1 & 2 seharusnya 40% & 60%) dan CPMK 3 (Sub-CPMK 4 & 5 seharusnya 57,14% & 42,86%)",
+     "C2: CPMK 1 = 77,20; CPMK 2 = 68,00; CPMK 3 = 65,43; CPMK 4 = 77,00; CPL 3 = 73,75; CPL 6 = 70,25 (±0,05), dengan rumus dan langkah hitung",
+     "C3: CPMK 2 dan CPMK 3 belum tercapai; penyebab Sub-CPMK 3 dan terutama Sub-CPMK 5 (58); CPL tercapai tetapi CPL 6 nyaris di batas",
+     "C4: tindak lanjut CQI spesifik pada Sub-CPMK 5 dan 3 (metode/media, instrumen & rubrik, remedial) dengan penanggung jawab, waktu, dan indikator keberhasilan"
+    ],
+    "gerbang": [
+     "Ketercapaian dihitung tanpa bobot internal (mis. rata-rata biasa, atau bobot nilai akhir dipakai langsung tanpa normalisasi)"
+    ],
+    "maks_gerbang": 50,
+    "kriteria": [
+     {
+      "min": 76,
+      "max": 100,
+      "label": "Sepenuhnya Kompeten",
+      "deskripsi": "Ketidaksesuaian ditemukan, seluruh hasil hitung benar, evaluasi tepat, tindak lanjut spesifik dan terukur."
+     },
+     {
+      "min": 51,
+      "max": 75,
+      "label": "Kompeten dengan Catatan",
+      "deskripsi": "Gerbang kritis terpenuhi; kekurangan kecil, mis. hanya satu ketidaksesuaian ditemukan, 1–2 hasil salah pembulatan, atau tindak lanjut kurang terukur."
+     },
+     {
+      "min": 26,
+      "max": 50,
+      "label": "Belum Kompeten",
+      "deskripsi": "Gerbang kritis gagal, ATAU evaluasi CPMK/CPL yang belum tercapai salah."
+     },
+     {
+      "min": 0,
+      "max": 25,
+      "label": "Belum Kompeten",
+      "deskripsi": "Sebagian besar tidak dikerjakan."
+     }
+    ]
+   }
+  ]
+ }
+}

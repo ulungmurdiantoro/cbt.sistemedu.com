@@ -348,6 +348,54 @@ class PaketSoalTest extends TestCase
             (float) $scheme->bobot_praktik_1, (float) $scheme->nilai_kelulusan]);
     }
 
+    /** ToT OBE: hanya Ujian Praktik (RPS OBE + bobot + ketercapaian), ujian PG/Esai lama tetap; sesi lama beku di komposisi lama. */
+    public function test_tot_obe_hanya_ujian_praktik_rps_dan_sesi_lama_dibekukan(): void
+    {
+        $tot = $this->makeClassroom('ToT');
+        \App\Models\GradingScheme::create(['classroom_id' => $tot->id, 'bobot_pg' => 45.5, 'bobot_esai' => 24.5, 'bobot_wawancara' => 30,
+            'bobot_ujian_tulis' => 70, 'proporsi_pg' => 65, 'nilai_kelulusan' => 60]);
+        $sesiLama = $this->makeSession($this->makeExam($tot));
+        File::put("{$this->templates}/tot.docx", 'isi tot.docx');
+
+        $this->pasang(['--skema' => ['tot'], '--dry-run' => true])
+            ->expectsOutputToContain('— (tanpa PG)')
+            ->assertSuccessful();
+        $this->pasang(['--skema' => ['tot'], '--perbarui' => true])
+            ->expectsOutputToContain("Sesi lama tetap memakai komposisi lama (dibekukan): #{$sesiLama->id}")
+            ->assertSuccessful();
+
+        $this->assertNull(Exam::where('exams_code', 'exms-v2-tot-pg')->first());
+        $this->assertNull(Exam::where('exams_code', 'exms-v2-tot-esai')->first());
+        $praktik = Exam::where('exams_code', 'exms-v2-tot-praktik')->firstOrFail();
+        $this->assertSame($tot->id, $praktik->classroom_id);
+        $this->assertSame(Exam::TYPE_PRAKTIK, $praktik->type);
+        $this->assertSame(120, (int) $praktik->duration);
+        $this->assertSame('isi tot.docx', Storage::disk('private')->get($praktik->praktik_template_path));
+
+        // 5 aspek bergerbang: RPS (25/20/15), penetapan bobot (15), ketercapaian & CQI (25)
+        $aspek = $praktik->praktik_aspek;
+        $this->assertSame([25, 20, 15, 15, 25], array_column($aspek, 'bobot'));
+        $this->assertSame([76, 51, 26, 0], array_column($aspek[0]['kriteria'], 'min'));
+        $this->assertSame(50, $aspek[4]['maks_gerbang']);
+        $this->assertStringStartsWith('Tugas 3', $aspek[4]['kelompok']);
+
+        // Panduan peserta tanpa kunci; kunci Bagian C hanya di rubrik asesor
+        $this->assertStringContainsString('Statistika Bisnis', $praktik->praktik_panduan);
+        $this->assertStringContainsString('Durasi 120 menit', $praktik->praktik_panduan);
+        foreach (['77,20', '65,43', '73,75', '70,25'] as $kunci) {
+            $this->assertStringNotContainsString($kunci, $praktik->praktik_panduan);
+            $this->assertStringContainsString($kunci, $praktik->praktik_rubrik);
+        }
+
+        // Komposisi disamakan HSE/ESG/CLO/LIM; sesi ToT lama tetap Tulis 70 + Lisan 30
+        $scheme = \App\Models\GradingScheme::where('classroom_id', $tot->id)->firstOrFail();
+        $this->assertSame([70.0, 22.5, 7.5, 60.0], [(float) $scheme->bobot_ujian_tulis, (float) $scheme->bobot_wawancara,
+            (float) $scheme->bobot_praktik_1, (float) $scheme->nilai_kelulusan]);
+        $lama = \App\Models\GradingScheme::forSession($sesiLama->fresh());
+        $this->assertTrue($lama->frozen);
+        $this->assertSame([30.0, 0.0], [(float) $lama->bobot_wawancara, (float) $lama->bobot_praktik_1]);
+    }
+
     public function test_kelas_dengan_kode_lama_atau_kode_lain_tetap_ditemukan(): void
     {
         // Database produksi: Food Safety masih FSI, ISO 17025 masih ISL, Panelis memakai kode lain

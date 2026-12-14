@@ -480,6 +480,11 @@ FR.IA.05/06/04 sebagai ujian **baru** per skema: "{judul kelas} - Pilihan Ganda 
   "Tugas Mandiri 3 - rev" (Bagian B: kertas kerja risiko 7.10/8.7/8.5/8.6, kasus lab QC udang beku), 120 mnt, 5 aspek @20% bergerbang;
   template `lim.zip` = Soal DOCX + Lembar Kerja XLSX; dokumen asesor `FR.IA.04 Ujian Keterampilan - LIM-V1.docx` (root repo).
   Ujian PG/Esai LIM lama tetap dipakai; komposisi disamakan HSE/ESG/CLO (7 Des 2026, sesi LIM lama #36/42/64/67/73 dibekukan).
+  **ToT OBE** (kunci `tot`, kelas `ToT`) = hanya Ujian Praktik/Keterampilan V2, disusun 14 Des 2026 dari "Contoh RPS OBE.docx" (contoh
+  jawaban dari pengguna) dan disetujui pengguna: 120 mnt, Tugas 1 RPS OBE mata kuliah peserta sendiri (Lembar Kerja A1–A10), Tugas 2
+  penetapan bobot Sub-CPMK→CPMK→CPL (B), Tugas 3 kasus Statistika Bisnis berkunci (C: 2 kesalahan peta sumbangan, ketercapaian
+  CPMK 77,20/68,00/65,43/77,00, CPL 73,75/70,25, CQI). 5 aspek bergerbang 25/20/15/15/25; template `tot.docx` (soal + Data Kasus +
+  Lembar Kerja). Ujian PG/Esai ToT lama tetap; komposisi disamakan HSE/ESG/CLO (sesi ToT lama dibekukan dengan Tulis 70 + Lisan 30).
 - Ujian dikenali lewat `exams_code` `exms-{versi}-{skema}-{pg|esai|praktik}` → aman dijalankan ulang (yang sudah ada
   dilewati). Durasi/acak mencontoh ujian sejenis terakhir di kelas itu (bawaan 120 menit). Ujian/sesi lama tidak disentuh.
 - Template Ujian Praktik (Lifting ±34 MB, di atas batas upload) **tidak** ada di git: dibaca dari
