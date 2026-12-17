@@ -518,6 +518,22 @@ FR.IA.05/06/04 sebagai ujian **baru** per skema: "{judul kelas} - Pilihan Ganda 
 
 ---
 
+## Impor Ujian & Pendaftaran Darurat (Google Form, Des 2026)
+
+Server CBT mati 14–16 Des 2026 (ransomware Biznet) → ujian tulis lewat Google Form, praktik lewat email, pendaftaran ToT lewat
+Google Form. Dimasukkan ke CBT dengan tiga perintah (semua `--dry-run`, aman diulang; data = JSON yang sudah dicocokkan ke peserta
+di luar aplikasi, lampiran relatif terhadap folder JSON — `App\Support\Darurat\BerkasDarurat`). Peserta dirujuk `{"no": No. Peserta}`
+atau `{"email": akun portal}` (→ permohonan **disetujui** di sesi itu).
+- `darurat:impor-pendaftaran {json}`: akun portal (pakai ulang lewat email lalu NIK; profil hanya dilengkapi kolom kosong; akun baru
+  berpassword acak → peserta memakai "Lupa password") + permohonan **draft** + dokumen (PDF/JPG/PNG, status pending, yang sudah ada
+  tidak ditimpa). Draft disengaja: peserta tetap TTD FR.APL.01 & pakta lalu Submit sendiri, admin menyetujui seperti biasa.
+- `darurat:impor-jawaban {json} [--sesi=] [--timpa]`: PG → `answers` (soal dicocokkan lewat teks, huruf → nomor opsi dicek dengan teks
+  opsi) + `grades` (rumus CBT, dibandingkan `skor_form`); Esai → `answer_essays` (HTML lewat cast, belum dinilai). Waktu mulai & selesai
+  = cap waktu formulir. Ujian CBT yang terputus (start tanpa end) diganti; yang sudah diakhiri / esai yang sudah dinilai butuh `--timpa`.
+- `darurat:impor-praktik {json} [--sesi=] [--timpa]`: berkas praktik → `StudentTask::storeUpload` (bagian 1), `uploaded_at` = waktu email.
+
+---
+
 ## Verifikasi TUK Online (FR.TUK.06)
 
 Checklist per peserta per sesi (`tuk_verifications`), diisi **admin sebagai Pengawas Ujian** di
