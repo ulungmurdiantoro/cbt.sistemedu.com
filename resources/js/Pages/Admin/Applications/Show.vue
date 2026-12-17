@@ -62,7 +62,13 @@
                         <colgroup><col style="width:200px"><col></colgroup>
                         <tr v-for="(val, key) in pribadi" :key="key">
                             <td class="text-muted">{{ fieldLabel(key) }}</td>
-                            <td class="text-break">{{ fieldValue(key, val) }}</td>
+                            <td class="text-break">
+                                <a v-if="key === 'hp' && waLink(val)" :href="waLink(val)" target="_blank" rel="noopener"
+                                   class="text-success" title="Chat WhatsApp">
+                                    <i class="fab fa-whatsapp me-1"></i>{{ val }}
+                                </a>
+                                <template v-else>{{ fieldValue(key, val) }}</template>
+                            </td>
                         </tr>
                     </table>
                 </div>
@@ -584,6 +590,7 @@ import LayoutAdmin from '../../../Layouts/Admin.vue';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { computed, reactive, ref, nextTick, onMounted, onUnmounted, watch } from 'vue';
 import SignaturePad from 'signature_pad';
+import { waLink } from '../../../Support/whatsapp.js';
 
 export default {
     layout: LayoutAdmin,
@@ -982,7 +989,7 @@ export default {
 
         return {
             backUrl,
-            pribadi, pekerjaan, fieldLabel, fieldValue, getDoc, docLabel, docBadge,
+            pribadi, pekerjaan, fieldLabel, fieldValue, waLink, getDoc, docLabel, docBadge,
             statusLabel, statusBadge, formatDate,
             processing, showRejectForm, showReissueModal, rejectNotes, reissueReason,
             rejectDocId, rejectDocNotes,
