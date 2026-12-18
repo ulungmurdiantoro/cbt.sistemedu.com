@@ -44,8 +44,11 @@
                         
                         <h5> <i class="fa fa-question-circle"></i> Soal Ujian</h5>
                         <hr>
-                            <Link :href="`/admin/exams/${exam.id}/questions/create`" class="btn btn-md btn-primary border-0 shadow me-2" type="button"><i class="fa fa-plus-circle"></i> Tambah</Link>
+                        <div class="d-flex flex-wrap gap-2">
+                            <Link :href="`/admin/exams/${exam.id}/questions/create`" class="btn btn-md btn-primary border-0 shadow" type="button"><i class="fa fa-plus-circle"></i> Tambah</Link>
                             <Link :href="`/admin/exams/${exam.id}/questions/import`" class="btn btn-md btn-success border-0 shadow text-white" type="button"><i class="fa fa-file-excel"></i> Import</Link>
+                            <a :href="`/admin/exams/${exam.id}/export`" class="btn btn-md btn-gray-800 border-0 shadow" title="Unduh bank soal dan kunci jawaban sebagai Excel"><i class="fa fa-download"></i> Export Excel</a>
+                        </div>
                         <div class="table-responsive mt-3">
                             <table class="table table-bordered table-centered table-list mb-0 rounded">
                                 <thead class="thead-dark">
@@ -97,8 +100,11 @@
                     <div v-else class="card-body">
                         <h5> <i class="fa fa-question-circle"></i> Soal Ujian</h5>
                         <hr>
-                        <Link :href="`/admin/exams/${exam.id}/essays/create`" class="btn btn-md btn-primary border-0 shadow me-2" type="button"><i class="fa fa-plus-circle"></i> Tambah</Link>
-                        <Link :href="`/admin/exams/${exam.id}/essays/import`" class="btn btn-md btn-success border-0 shadow text-white" type="button"><i class="fa fa-file-excel"></i> Import</Link>
+                        <div class="d-flex flex-wrap gap-2">
+                            <Link :href="`/admin/exams/${exam.id}/essays/create`" class="btn btn-md btn-primary border-0 shadow" type="button"><i class="fa fa-plus-circle"></i> Tambah</Link>
+                            <Link :href="`/admin/exams/${exam.id}/essays/import`" class="btn btn-md btn-success border-0 shadow text-white" type="button"><i class="fa fa-file-excel"></i> Import</Link>
+                            <a :href="`/admin/exams/${exam.id}/export`" class="btn btn-md btn-gray-800 border-0 shadow" title="Unduh bank soal dan kunci jawaban sebagai Excel"><i class="fa fa-download"></i> Export Excel</a>
+                        </div>
                         <div class="table-responsive mt-3">
                             <table class="table table-bordered table-centered table-list mb-0 rounded">
                                 <thead class="thead-dark">

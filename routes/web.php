@@ -34,6 +34,7 @@ Route::prefix('admin')->group(function () {
         // Soal pilihan ganda
         // Ujian Praktik/Keterampilan: unduh template (pratinjau admin)
         Route::get('/exams/{exam}/praktik-template',               [\App\Http\Controllers\Admin\ExamController::class, 'praktikTemplate'])->name('admin.exams.praktikTemplate');
+        Route::get('/exams/{exam}/export',                         [\App\Http\Controllers\Admin\ExamController::class, 'export'])->name('admin.exams.export');
         Route::get('/exams/{exam}/questions/import',               [\App\Http\Controllers\Admin\ExamController::class, 'import'])->name('admin.exam.questionImport');
         Route::post('/exams/{exam}/questions/import',              [\App\Http\Controllers\Admin\ExamController::class, 'storeImport'])->name('admin.exam.questionStoreImport');
         Route::get('/exams/{exam}/questions/create',               [\App\Http\Controllers\Admin\ExamController::class, 'createQuestion'])->name('admin.exams.createQuestion');

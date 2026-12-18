@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use App\Imports\QuestionsImport;
 use App\Imports\EssaysImport;
+use App\Exports\ExamQuestionsExport;
 use App\Http\Controllers\Controller;
 use App\Support\AnswerFile;
 use Maatwebsite\Excel\Facades\Excel;
@@ -138,6 +139,16 @@ class ExamController extends Controller
         return inertia('Admin/Exams/Show', [
             'exam' => $exam,
         ]);
+    }
+
+    /** Bank soal PG / Esai sebagai Excel (tombol Export di detail ujian). */
+    public function export(Exam $exam)
+    {
+        abort_unless(in_array($exam->type, ['Pilihan Ganda', 'Essay', 'Essay Migas'], true), 404);
+
+        $jenis = $exam->type === 'Pilihan Ganda' ? 'PG' : 'Esai';
+
+        return Excel::download(new ExamQuestionsExport($exam), Str::slug("soal-{$jenis}-{$exam->title}") . '.xlsx');
     }
 
     public function edit($id)
