@@ -12,9 +12,11 @@ use App\Models\Student;
 use App\Models\StudentTask;
 use App\Services\AdminDashboardService;
 use App\Services\DocumentGeneratorService;
+use App\Services\RemidiService;
 use App\Services\ResultCalculatorService;
 use App\Services\ResultProgressService;
 use App\Support\AnswerFile;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 class ResultController extends Controller
@@ -60,7 +62,7 @@ class ResultController extends Controller
         $results = \Illuminate\Database\Eloquent\Collection::make($this->calculator->recalcForSession($examSession));
         // finalizer = Manager Sertifikasi yang menekan Finalisasi (SertifikasiReviewService::finalize).
         // Pengambil Keputusan sesi = exam_session.pengambil_keputusan (ditunjuk admin).
-        $results->load('finalizer:id,name');
+        $results->load('finalizer:id,name', 'remidiStarter:id,name');
 
         $studentIds = $results->pluck('student_id');
         $students   = Student::whereIn('id', $studentIds)->with('participant', 'classroom')->get()->keyBy('id');
@@ -149,6 +151,13 @@ class ResultController extends Controller
                 'distributed_at'    => $r->distributed_at,
                 'sp_distributed_at' => $r->sp_distributed_at,
                 'attempt'           => $r->attempt,
+                // Remidi: komponen yang diulang (remidi lama sebelum fitur per komponen = PG + Esai), nilai sebelum remidi
+                'remidi'            => $r->attempt > 1 ? [
+                    'labels'     => RemidiService::labels($examSession, $r->remidi_komponen ?? RemidiService::KOMPONEN_BAWAAN),
+                    'nilai_awal' => $r->remidi_nilai_awal,
+                    'started_at' => $r->remidi_started_at,
+                    'by'         => $r->remidiStarter?->name,
+                ] : null,
                 'progress'          => $progress->get($r->student_id),
                 // FR.AK.14 hanya untuk peserta LULUS yang sudah difinalisasi (sama dengan portal peserta)
                 'fr_ak_14'          => $r->is_finalized && $r->keputusan === 'LULUS' ? [
@@ -183,6 +192,9 @@ class ResultController extends Controller
                 'bobot'  => $bobot,
             ])->values(),
             'fr_ak_14_requires_materai' => ParticipantResult::sessionRequiresFrAk14Materai($examSession->id),
+            // Komponen yang bisa diremidi per peserta: [{key, label}] — RemidiService::komponenTersedia
+            'remidi_komponen' => collect(RemidiService::komponenTersedia($examSession))
+                ->map(fn (string $label, string $key) => ['key' => $key, 'label' => $label])->values(),
             // Urutan & label tahap untuk ringkasan progres dan kolom Progres
             'steps'        => ResultProgressService::STEPS,
         ]);
@@ -363,6 +375,40 @@ class ResultController extends Controller
         return response($pdf, 200)
             ->header('Content-Type', 'application/pdf')
             ->header('Content-Disposition', "inline; filename=\"{$filename}\"");
+    }
+
+    /**
+     * Mulai remidi peserta TIDAK LULUS untuk komponen yang dipilih admin (nilai rendah); komponen lain dipertahankan.
+     * Peserta mengerjakan ulang PG/Esai/Praktik di portal ujian, asesor menilai ulang esai/wawancara/praktik.
+     */
+    public function remidi(Request $request, ExamSession $examSession, Student $student, RemidiService $remidi)
+    {
+        $tersedia = RemidiService::komponenTersedia($examSession);
+        $data = $request->validate([
+            'komponen'   => ['required', 'array', 'min:1'],
+            'komponen.*' => ['string', \Illuminate\Validation\Rule::in(array_keys($tersedia))],
+        ], [
+            'komponen.required' => 'Pilih minimal satu ujian yang diremidi.',
+            'komponen.min'      => 'Pilih minimal satu ujian yang diremidi.',
+        ]);
+
+        $result = $remidi->startRemidi($examSession, $student, $data['komponen'], $request->user()->id);
+        $labels = implode(', ', RemidiService::labels($examSession, $result->remidi_komponen));
+
+        $pesan = "Remidi {$student->name} dimulai: {$labels}. ";
+        $diKerjakan = array_filter($result->remidi_komponen, fn ($k) => $k !== 'wawancara');
+        if ($diKerjakan) {
+            $pesan .= "Peserta login ke portal ujian dengan No. Peserta {$student->no_participant} untuk mengerjakan ulang. ";
+            if ($examSession->end_time && now()->greaterThan($examSession->end_time)) {
+                $pesan .= 'Jam selesai sesi sudah lewat — perpanjang Waktu Selesai di Edit Sesi supaya peserta bisa mengerjakan. ';
+            }
+        }
+        if (array_intersect($result->remidi_komponen, ['esai', 'wawancara']) || array_filter($result->remidi_komponen, fn ($k) => str_starts_with($k, 'praktik_'))) {
+            $pesan .= 'Asesor menilai ulang komponen tersebut. ';
+        }
+        $pesan .= 'Setelah itu verifikasi PK & Manager Sertifikasi lalu finalisasi ulang.';
+
+        return redirect()->back()->with('success', trim($pesan));
     }
 
     /** Tahap 1 — kirim SP saja, supaya peserta bisa mengajukan revisi (mis. typo nama) sebelum SK/Sertifikat resmi terbit. */

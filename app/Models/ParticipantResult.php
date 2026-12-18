@@ -42,6 +42,10 @@ class ParticipantResult extends Model
         'materai_stamped_at',
         'materai_document_path',
         'materai_failure_reason',
+        'remidi_komponen',
+        'remidi_nilai_awal',
+        'remidi_started_at',
+        'remidi_started_by',
     ];
 
     protected function casts(): array
@@ -62,6 +66,9 @@ class ParticipantResult extends Model
             'nilai_akhir'    => 'float',
             'fr_ak_14_signed_at' => 'datetime',
             'materai_stamped_at' => 'datetime',
+            'remidi_komponen'    => 'array',
+            'remidi_nilai_awal'  => 'array',
+            'remidi_started_at'  => 'datetime',
         ];
     }
 
@@ -207,6 +214,12 @@ class ParticipantResult extends Model
     public function finalizer()
     {
         return $this->belongsTo(User::class, 'finalized_by');
+    }
+
+    /** Admin yang memulai remidi per komponen (RemidiService::startRemidi). */
+    public function remidiStarter()
+    {
+        return $this->belongsTo(User::class, 'remidi_started_by');
     }
 
     /** Pengambil Keputusan yang mencentang Verifikasi (tahap 1). */

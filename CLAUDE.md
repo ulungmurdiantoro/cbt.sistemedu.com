@@ -292,7 +292,17 @@ Tugas 1 35% (1 KUK), Tugas 2 35% (2 KUK @17,5), Tugas 3 30% (3 KUK @10) = nilai 
    SK tidak lulus yang terkirim sebelum aturan ini tetap bisa diunduh.
 
 Kedua portal memakai `Components/Sertifikasi/TinjauSertifikasi.vue` (`stage` pk|ms, `base` /manager|/manager-sertifikasi);
-route kedua portal sengaja sejajar supaya cukup ganti prefix. Remidi mereset kedua centang. Sesi lama di-backfill
+route kedua portal sengaja sejajar supaya cukup ganti prefix. Remidi mereset kedua centang.
+
+**Remidi per komponen** (`RemidiService`, 1 kali, hanya keputusan TIDAK LULUS): admin memilih ujian yang diulang per peserta di
+panel detail Rekap Hasil (POST `admin.results.remidi`, `komponen[]` = `pg|esai|wawancara|praktik_N` dari
+`RemidiService::komponenTersedia()`; bawaan tercentang = nilai di bawah nilai kelulusan). Hanya komponen terpilih yang dihapus
+(PG/Esai: jawaban + grade → dikerjakan ulang di portal ujian; wawancara: penilaian → asesor menilai ulang; praktik bagian N:
+Mulai + unggahan & berkasnya + nilai → dikerjakan ulang); nilai komponen lain dipertahankan dan ikut dihitung ulang. Hasil jadi
+belum Final (verifikasi PK/MS, status kirim SP, No. Sertifikat dikosongkan; nomor SK/SP dipakai lagi). Dicatat di
+`participant_results.remidi_komponen/remidi_nilai_awal/remidi_started_at/by`. Tombol "Ikut Remidi" portal peserta (window remidi di
+Edit Sesi) tetap memakai `KOMPONEN_BAWAAN` (PG + Esai); `attempt > 1` tanpa `remidi_komponen` = remidi lama (PG + Esai).
+Jendela sesi hanya dicek di browser → bila jam selesai sesi sudah lewat, perpanjang di Edit Sesi. Sesi lama di-backfill
 `pengambil_keputusan_id` dari `keputusan_issued_by` / centang PK terakhir (migrasi `2026_10_26_000002`); peserta yang
 Final sebelum alur ini tidak punya centang Manager Sertifikasi (ditampilkan "—").
 

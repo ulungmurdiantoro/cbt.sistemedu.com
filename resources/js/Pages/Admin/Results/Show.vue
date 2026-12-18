@@ -371,6 +371,36 @@
                     </tbody>
                 </table>
 
+                <!-- Remidi: admin memilih ujian yang diulang (nilai rendah); komponen lain dipertahankan — RemidiService -->
+                <template v-if="detail.remidi">
+                    <h6 class="detail-section">Remidi</h6>
+                    <div class="border rounded p-2 mb-3 small bg-gray-100">
+                        <div><span class="fw-bolder">Diulang:</span> {{ detail.remidi.labels.join(', ') }}</div>
+                        <div v-if="detail.remidi.started_at" class="text-muted">
+                            Dimulai {{ formatDate(detail.remidi.started_at) }}<template v-if="detail.remidi.by"> oleh {{ detail.remidi.by }}</template>
+                        </div>
+                        <div v-if="detail.remidi.nilai_awal" class="text-muted">
+                            Nilai sebelum remidi: akhir {{ fmt(detail.remidi.nilai_awal.akhir) }}
+                            <template v-for="k in remidiNilaiKeys" :key="k[0]"><template v-if="detail.remidi.nilai_awal[k[0]] !== null && detail.remidi.nilai_awal[k[0]] !== undefined"> · {{ k[1] }} {{ fmt(detail.remidi.nilai_awal[k[0]]) }}</template></template>
+                        </div>
+                    </div>
+                </template>
+                <template v-else-if="detail.keputusan === 'TIDAK_LULUS' && remidi_komponen.length">
+                    <h6 class="detail-section">Remidi</h6>
+                    <div class="border rounded p-2 mb-3 small">
+                        <p class="text-muted mb-2">Pilih ujian yang diulang (bawaan: nilai di bawah {{ fmt(kelulusan) }}). Nilai ujian yang tidak dipilih dipertahankan. Kesempatan remidi hanya 1 kali.</p>
+                        <div v-for="k in remidi_komponen" :key="k.key" class="form-check">
+                            <input :id="`remidi-${k.key}`" v-model="remidiPilih" class="form-check-input" type="checkbox" :value="k.key">
+                            <label :for="`remidi-${k.key}`" class="form-check-label">
+                                {{ k.label }} <span class="text-muted">({{ fmt(nilaiKomponen(detail, k.key)) }})</span>
+                            </label>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-warning mt-2" :disabled="!remidiPilih.length || remidiProcessing" @click="startRemidi(detail)">
+                            <i class="fa fa-redo me-1"></i>{{ remidiProcessing ? 'Memproses...' : 'Mulai Remidi' }}
+                        </button>
+                    </div>
+                </template>
+
                 <!-- Tahap -->
                 <h6 class="detail-section">Tahap</h6>
                 <ul v-if="detail.progress" class="list-unstyled step-list mb-3">
@@ -523,6 +553,8 @@ export default {
         // Ujian Praktik/Keterampilan dinilai terpisah: [{ bagian, title, bobot }] — kosong = praktik dinilai lewat wawancara
         praktik_parts: { type: Array, default: () => [] },
         fr_ak_14_requires_materai: Boolean,
+        // Komponen yang bisa diremidi: [{ key: 'pg'|'esai'|'wawancara'|'praktik_N', label }]
+        remidi_komponen: { type: Array, default: () => [] },
         // { key: { label, title, waiting } } urut tahap — ResultProgressService::STEPS
         steps:        { type: Object, default: () => ({}) },
     },
@@ -638,8 +670,45 @@ export default {
         const detailId = ref(null);
         const detail = computed(() => props.rows.find(r => r.student_id === detailId.value) ?? null);
         const onKey = (e) => { if (e.key === 'Escape') closeDetail(); };
+        // Remidi per komponen — pilihan bawaan: komponen dengan nilai di bawah nilai kelulusan
+        const kelulusan = computed(() => props.scheme?.nilai_kelulusan ?? 70);
+        const remidiPilih = ref([]);
+        const remidiProcessing = ref(false);
+        const remidiNilaiKeys = [['pg', 'PG'], ['esai', 'Esai'], ['wawancara', 'Wawancara'], ['praktik', 'Praktik']];
+        const nilaiKomponen = (row, key) => {
+            if (key === 'pg') return row.nilai_pg;
+            if (key === 'esai') return row.nilai_esai;
+            if (key === 'wawancara') return row.nilai_wawancara;
+            const bagian = key.replace('praktik_', '');
+            return row.praktik?.[bagian] ?? (props.praktik_parts.length ? null : row.nilai_praktik);
+        };
+        const startRemidi = (row) => {
+            const labels = props.remidi_komponen.filter(k => remidiPilih.value.includes(k.key)).map(k => k.label);
+            Swal.fire({
+                title: 'Mulai remidi?',
+                html: `<div class="text-start small"><p><strong>${row.name}</strong> mengulang: <strong>${labels.join(', ')}</strong>.</p>`
+                    + '<p>Jawaban/nilai ujian tersebut <strong>dihapus</strong> dan hasil kembali belum final (verifikasi PK &amp; MS diulang, SP dikirim ulang). '
+                    + 'Nilai ujian lain dipertahankan. Tidak bisa dibatalkan.</p></div>',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, mulai remidi',
+                cancelButtonText: 'Batal',
+            }).then(({ isConfirmed }) => {
+                if (!isConfirmed) return;
+                remidiProcessing.value = true;
+                router.post(`/admin/results/${props.exam_session.id}/remidi/${row.student_id}`, { komponen: remidiPilih.value }, {
+                    preserveScroll: true,
+                    onError: (errors) => Swal.fire('Gagal', Object.values(errors).join('<br>'), 'error'),
+                    onFinish: () => { remidiProcessing.value = false; },
+                });
+            });
+        };
+
         const openDetail = (row) => {
             detailId.value = row.student_id;
+            remidiPilih.value = props.remidi_komponen
+                .filter(k => { const n = nilaiKomponen(row, k.key); return n !== null && n !== undefined && n < kelulusan.value; })
+                .map(k => k.key);
             document.body.style.overflow = 'hidden';
             window.addEventListener('keydown', onKey);
         };
@@ -732,6 +801,7 @@ export default {
             visibleSteps, stateText, stateIcon, stepTooltip, isAbsent, awaitsScore, praktikTooltip, summary, absentCount,
             filter, rowNumber, stageOptions, filteredRows, isFiltered, resetFilter, toggleStepFilter,
             detail, openDetail, closeDetail,
+            kelulusan, remidiPilih, remidiProcessing, remidiNilaiKeys, nilaiKomponen, startRemidi,
         };
     },
 }

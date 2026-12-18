@@ -78,6 +78,10 @@ class DashboardController extends Controller
                     'sertifikat_number'=> $result->sertifikat_number,
                     'valid_until'      => $result->valid_until,
                     'attempt'          => $result->attempt,
+                    // Ujian yang diulang saat remidi (remidi lama = PG + Esai)
+                    'remidi_labels'    => $result->attempt > 1 && $app->examSession
+                        ? \App\Services\RemidiService::labels($app->examSession, $result->remidi_komponen ?? \App\Services\RemidiService::KOMPONEN_BAWAAN)
+                        : [],
                     'fr_ak_14_signed_at'     => $result->fr_ak_14_signed_at,
                     'fr_ak_14_completed'     => $result->frAk14Completed(),
                     'materai_exempt'         => $result->frAk14ExemptFromMaterai(),

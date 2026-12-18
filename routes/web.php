@@ -151,6 +151,7 @@ Route::prefix('admin')->group(function () {
         Route::get('/results/{examSession}',                           [\App\Http\Controllers\Admin\ResultController::class, 'show'])->name('admin.results.show');
         Route::post('/results/{examSession}/distribute-sp',             [\App\Http\Controllers\Admin\ResultController::class, 'distributeSp'])->name('admin.results.distribute-sp');
         Route::post('/results/{examSession}/distribute',               [\App\Http\Controllers\Admin\ResultController::class, 'distribute'])->name('admin.results.distribute');
+        Route::post('/results/{examSession}/remidi/{student}',          [\App\Http\Controllers\Admin\ResultController::class, 'remidi'])->name('admin.results.remidi');
         Route::get('/results/{examSession}/download-sp/{student}',     [\App\Http\Controllers\Admin\ResultController::class, 'downloadSp'])->name('admin.results.download-sp');
         Route::get('/results/{examSession}/download-sk/{student}',     [\App\Http\Controllers\Admin\ResultController::class, 'downloadSk'])->name('admin.results.download-sk');
         Route::get('/results/{examSession}/download-sertifikat/{student}', [\App\Http\Controllers\Admin\ResultController::class, 'downloadSertifikat'])->name('admin.results.download-sertifikat');

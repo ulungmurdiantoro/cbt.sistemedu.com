@@ -279,6 +279,12 @@
                                 </button>
                             </div>
                         </div>
+                        <div v-else-if="app.result && !app.result.is_finalized && app.result.attempt > 1" class="alert alert-warning p-2 small mt-2 mb-0">
+                            <i class="fa fa-redo me-1"></i>
+                            <strong>Remidi:</strong> {{ app.result.remidi_labels.join(', ') }}.
+                            Kerjakan ulang ujian tersebut di halaman ujian (login dengan No. Peserta); nilai ujian lain tetap dipakai.
+                            Wawancara ulang dijadwalkan oleh LSP/asesor.
+                        </div>
                         <div v-else-if="app.result && !app.result.is_finalized" class="text-muted small mt-1">
                             <i class="fa fa-hourglass-half me-1"></i> Penilaian sedang dalam proses.
                         </div>
