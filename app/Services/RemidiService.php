@@ -109,7 +109,14 @@ class RemidiService
                 $reset['nilai_praktik'] = null;
             }
 
-            // Nomor SK & SP sengaja TIDAK dikosongkan: dipakai lagi saat finalisasi ulang supaya tidak hangus.
+            // SP hasil pertama yang SUDAH TERKIRIM = dokumen resmi yang sudah terbit → SP remidi diberi nomor baru
+            // saat finalisasi ulang (nomor lama dicatat di remidi_nilai_awal, numbering:audit menghitungnya).
+            // SP yang belum terkirim & nomor SK dipakai lagi supaya tidak hangus.
+            $spTerkirim = $result->sp_number && $result->sp_distributed_at;
+            if ($spTerkirim) {
+                $reset['sp_number'] = null;
+            }
+
             // Verifikasi Pengambil Keputusan & Manager Sertifikasi serta status kirim SP direset — hasil
             // remidi harus diverifikasi ulang dan SP-nya dikirim ulang.
             $result->update($reset + [
@@ -121,7 +128,10 @@ class RemidiService
                     'praktik'   => $result->nilai_praktik,
                     'akhir'     => $result->nilai_akhir,
                     'keputusan' => $result->keputusan,
-                ],
+                ] + ($spTerkirim ? [
+                    'sp_number'         => $result->sp_number,
+                    'sp_distributed_at' => $result->sp_distributed_at?->toDateTimeString(),
+                ] : []),
                 'remidi_started_at' => now(),
                 'remidi_started_by' => $byUserId,
                 'nilai_akhir'       => null,

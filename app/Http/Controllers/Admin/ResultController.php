@@ -122,6 +122,7 @@ class ResultController extends Controller
                 'student_id'        => $r->student_id,
                 'no_participant'    => $student?->no_participant,
                 'name'              => $student?->name,
+                'email'             => $student?->participant?->email,   // tujuan email pemberitahuan remidi
                 'asesor_name'       => $assignments->get($r->student_id)?->asesor?->name,
                 'nilai_pg'          => $r->nilai_pg,
                 'nilai_esai'        => $r->nilai_esai,
@@ -387,6 +388,7 @@ class ResultController extends Controller
         $data = $request->validate([
             'komponen'   => ['required', 'array', 'min:1'],
             'komponen.*' => ['string', \Illuminate\Validation\Rule::in(array_keys($tersedia))],
+            'kirim_email' => ['nullable', 'boolean'],
         ], [
             'komponen.required' => 'Pilih minimal satu ujian yang diremidi.',
             'komponen.min'      => 'Pilih minimal satu ujian yang diremidi.',
@@ -407,8 +409,40 @@ class ResultController extends Controller
             $pesan .= 'Asesor menilai ulang komponen tersebut. ';
         }
         $pesan .= 'Setelah itu verifikasi PK & Manager Sertifikasi lalu finalisasi ulang.';
+        if ($request->boolean('kirim_email')) {
+            $pesan .= ' ' . $this->kirimEmailRemidi($examSession, $student, $result->remidi_komponen, $tersedia);
+        }
 
         return redirect()->back()->with('success', trim($pesan));
+    }
+
+    /** Email pemberitahuan remidi ke akun portal peserta; gagal kirim tidak membatalkan remidi (sudah tersimpan). */
+    private function kirimEmailRemidi(ExamSession $session, Student $student, array $komponen, array $tersedia): string
+    {
+        $alamat = $student->participant?->email;
+        if (! $alamat) {
+            return 'Email tidak dikirim: peserta tidak punya akun portal/email — beri tahu peserta secara langsung.';
+        }
+
+        $berakhir = $session->end_time ? \Illuminate\Support\Carbon::parse($session->end_time) : null;
+        try {
+            \Illuminate\Support\Facades\Mail::to($alamat)->send(new \App\Mail\RemidiStartedMail(
+                student: $student,
+                session: $session,
+                skema: $student->classroom?->title ?? '-',
+                diulang: RemidiService::labels($session, $komponen),
+                dipertahankan: array_values(array_diff_key($tersedia, array_flip($komponen))),
+                dikerjakanPeserta: (bool) array_diff($komponen, ['wawancara']),
+                wawancaraUlang: in_array('wawancara', $komponen, true),
+                batas: $berakhir?->isFuture() ? $berakhir->locale('id')->translatedFormat('d F Y, H:i') : null,
+            ));
+
+            return "Email pemberitahuan terkirim ke {$alamat}.";
+        } catch (\Throwable $e) {
+            report($e);
+
+            return 'Email GAGAL dikirim (' . mb_strimwidth($e->getMessage(), 0, 80, '…') . ') — beri tahu peserta secara langsung.';
+        }
     }
 
     /** Tahap 1 — kirim SP saja, supaya peserta bisa mengajukan revisi (mis. typo nama) sebelum SK/Sertifikat resmi terbit. */

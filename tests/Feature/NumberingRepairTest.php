@@ -286,7 +286,20 @@ class NumberingRepairTest extends TestCase
         $this->assertSame('003-010-10-2026-00001', ParticipantResult::first()->sertifikat_number);
     }
 
-    public function test_remidi_keeps_numbers_and_requires_reverification(): void
+    public function test_audit_counts_sent_sp_replaced_by_remidi_as_used(): void
+    {
+        // SP 001–002; peserta kedua remidi setelah SP-nya terkirim → nomornya pindah ke remidi_nilai_awal
+        $session = $this->numberedSession(2, 1, 1, ['keputusan' => 'TIDAK_LULUS', 'sp_distributed_at' => now()]);
+        $this->setCounters(2, 2);
+        app(RemidiService::class)->startRemidi($session, ParticipantResult::orderByDesc('id')->first()->student);
+        $this->assertNull(ParticipantResult::orderByDesc('id')->first()->sp_number);
+
+        $this->artisan('numbering:audit', ['--type' => ['sp']])
+            ->expectsOutputToContain('Tidak ada nomor yang hilang')
+            ->assertSuccessful();
+    }
+
+    public function test_remidi_keeps_sk_number_new_sp_after_sent_and_requires_reverification(): void
     {
         $session = $this->numberedSession(1, 7, 9, [
             'keputusan'           => 'TIDAK_LULUS',
@@ -300,7 +313,9 @@ class NumberingRepairTest extends TestCase
 
         $result->refresh();
         $this->assertSame('007/SK-SP/LSP-EDUKIA/IX/2026', $result->sk_number);
-        $this->assertSame('009/SPT/EDUKIA/IX/2026', $result->sp_number);
+        // SP pertama sudah terkirim (dokumen terbit) → SP remidi dapat nomor baru saat finalisasi; nomor lama dicatat
+        $this->assertNull($result->sp_number);
+        $this->assertSame('009/SPT/EDUKIA/IX/2026', $result->remidi_nilai_awal['sp_number']);
         $this->assertNull($result->manager_verified_at);
         $this->assertNull($result->cert_manager_verified_at);
         $this->assertNull($result->sp_distributed_at);

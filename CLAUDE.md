@@ -299,8 +299,11 @@ panel detail Rekap Hasil (POST `admin.results.remidi`, `komponen[]` = `pg|esai|w
 `RemidiService::komponenTersedia()`; bawaan tercentang = nilai di bawah nilai kelulusan). Hanya komponen terpilih yang dihapus
 (PG/Esai: jawaban + grade → dikerjakan ulang di portal ujian; wawancara: penilaian → asesor menilai ulang; praktik bagian N:
 Mulai + unggahan & berkasnya + nilai → dikerjakan ulang); nilai komponen lain dipertahankan dan ikut dihitung ulang. Hasil jadi
-belum Final (verifikasi PK/MS, status kirim SP, No. Sertifikat dikosongkan; nomor SK/SP dipakai lagi). Dicatat di
-`participant_results.remidi_komponen/remidi_nilai_awal/remidi_started_at/by`. Tombol "Ikut Remidi" portal peserta (window remidi di
+belum Final (verifikasi PK/MS, status kirim SP, No. Sertifikat dikosongkan; nomor SK dipakai lagi, SP yang sudah terkirim →
+nomor baru, lihat Penomoran SK / SP). Dicatat di `participant_results.remidi_komponen/remidi_nilai_awal/remidi_started_at/by`.
+Opsi "Kirim email pemberitahuan" (`kirim_email`, bawaan aktif) → `App\Mail\RemidiStartedMail` ke email akun portal peserta
+(ujian yang diulang, nilai yang dipertahankan, No. Peserta, batas = jam selesai sesi bila masih akan datang); gagal kirim tidak
+membatalkan remidi dan disebut di flash. Perpanjang jam selesai sesi **sebelum** Mulai Remidi supaya batasnya tertulis di email. Tombol "Ikut Remidi" portal peserta (window remidi di
 Edit Sesi) tetap memakai `KOMPONEN_BAWAAN` (PG + Esai); `attempt > 1` tanpa `remidi_komponen` = remidi lama (PG + Esai).
 Jendela sesi hanya dicek di browser → bila jam selesai sesi sudah lewat, perpanjang di Edit Sesi. Sesi lama di-backfill
 `pengambil_keputusan_id` dari `keputusan_issued_by` / centang PK terakhir (migrasi `2026_10_26_000002`); peserta yang
@@ -431,7 +434,9 @@ dan mengirim balik `bukti_id` — jangan kirim/terima `path` dari browser.
 
 `NumberingService` memakai counter global per tahun di `numbering_counters` (lintas sesi). Nomor dibagikan
 saat Manager Sertifikasi klik Finalisasi, urut No. Peserta. Aturan supaya nomor tidak loncat:
-- Peserta remidi **memakai ulang** nomor SK/SP lamanya (`RemidiService` tidak mengosongkannya).
+- Peserta remidi **memakai ulang** nomor SK lamanya dan nomor SP yang **belum terkirim**. SP hasil pertama yang **sudah
+  terkirim** (dokumen terbit) → SP remidi diberi **nomor baru** saat finalisasi ulang (keputusan pengguna 18 Des 2026); nomor lama
+  dicatat di `participant_results.remidi_nilai_awal.sp_number` dan dihitung terpakai oleh `numbering:audit`.
 - Sesi / peserta / skema yang sudah memegang nomor tidak bisa dihapus (`ParticipantResult::preventLosingNumbers`).
 - Nomor disimpan tanpa spasi (mutator di `ParticipantResult`).
 - Jangan ubah nomor/counter lewat SQL manual. Pakai `numbering:audit` (cek celah), `numbering:renumber-session`

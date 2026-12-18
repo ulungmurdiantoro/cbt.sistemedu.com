@@ -48,8 +48,35 @@ class AuditNumbering extends Command
                 'pr.attempt', 'pr.keputusan',
             ]);
 
+        // SP hasil pertama yang sudah terkirim lalu diganti nomor baru saat remidi (RemidiService) — tetap nomor terpakai
+        $spSebelumRemidi = DB::table('participant_results as pr')
+            ->leftJoin('students as s', 's.id', '=', 'pr.student_id')
+            ->leftJoin('exam_sessions as es', 'es.id', '=', 'pr.exam_session_id')
+            ->whereNotNull('pr.remidi_nilai_awal')
+            ->get([
+                'pr.id', 'pr.exam_session_id', 'es.title as session_title', 's.no_participant', 's.name',
+                's.is_active', 'pr.remidi_nilai_awal', 'pr.attempt',
+            ])
+            ->map(function ($r) {
+                $awal = json_decode($r->remidi_nilai_awal, true) ?: [];
+                if (empty($awal['sp_number'])) {
+                    return null;
+                }
+                unset($r->remidi_nilai_awal);
+                $r->session_title = ($r->session_title ?? '(sesi terhapus)') . ' — SP sebelum remidi';
+                $r->sp_number    = $awal['sp_number'];
+                $r->sk_number    = null;
+                $r->is_finalized = true;
+                $r->finalized_at = $awal['sp_distributed_at'] ?? null;
+                $r->keputusan    = $awal['keputusan'] ?? 'TIDAK_LULUS';
+
+                return $r;
+            })
+            ->filter()
+            ->values();
+
         foreach (array_intersect($types, array_keys(self::COLUMNS)) as $type) {
-            $this->auditType($type, self::COLUMNS[$type], $rows, $year);
+            $this->auditType($type, self::COLUMNS[$type], $type === 'sp' ? $rows->merge($spSebelumRemidi) : $rows, $year);
         }
 
         if (in_array('sertifikat', $types, true)) {

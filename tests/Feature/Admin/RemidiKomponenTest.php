@@ -7,7 +7,9 @@ use App\Models\AnswerEssay;
 use App\Models\Essay;
 use App\Models\Exam;
 use App\Models\ExamSession;
+use App\Mail\RemidiStartedMail;
 use App\Models\Grade;
+use App\Models\Participant;
 use App\Models\InterviewAssessment;
 use App\Models\ParticipantResult;
 use App\Models\PraktikScore;
@@ -18,6 +20,7 @@ use App\Models\User;
 use App\Models\UserRoleAssignment;
 use App\Services\RemidiService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
@@ -136,7 +139,9 @@ class RemidiKomponenTest extends TestCase
         $this->assertFalse($r->is_finalized);
         $this->assertNull($r->keputusan);
         $this->assertNull($r->sp_distributed_at);
-        $this->assertSame('SP/001', $r->sp_number);   // nomor SP dipakai lagi
+        // SP pertama sudah terkirim → nomor lama dicatat, SP remidi diberi nomor baru saat finalisasi
+        $this->assertNull($r->sp_number);
+        $this->assertSame('SP/001', $r->remidi_nilai_awal['sp_number']);
 
         // Rekap Hasil menampilkan komponen yang diulang
         $this->actingAs($admin)
@@ -160,6 +165,53 @@ class RemidiKomponenTest extends TestCase
         $this->assertNotNull($this->grade($this->esai));
         $this->assertSame(['praktik_1'], $this->hasil()->remidi_komponen);
         $this->assertNull($this->hasil()->nilai_praktik);
+    }
+
+    public function test_email_notification_is_sent_when_requested(): void
+    {
+        Mail::fake();
+        $participant = Participant::forceCreate(['name' => 'Peserta', 'email' => 'peserta@example.com', 'password' => bcrypt('x')]);
+        $this->student->forceFill(['participant_id' => $participant->id])->save();
+        $this->session->forceFill(['end_time' => now()->addDays(3)])->save();
+
+        $this->actingAs($this->user(UserRole::Admin))
+            ->post("/admin/results/{$this->session->id}/remidi/{$this->student->id}", ['komponen' => ['esai', 'wawancara'], 'kirim_email' => true])
+            ->assertSessionHas('success', fn ($pesan) => str_contains($pesan, 'terkirim ke peserta@example.com'));
+
+        Mail::assertSent(RemidiStartedMail::class, function (RemidiStartedMail $mail) {
+            $html = $mail->render();
+
+            return $mail->hasTo('peserta@example.com')
+                && $mail->diulang === ['Esai', 'Wawancara']
+                && $mail->dipertahankan === ['Pilihan Ganda', 'Praktik/Keterampilan']
+                && $mail->batas !== null
+                && str_contains($html, $this->student->no_participant)
+                && str_contains($html, 'wawancara ulang');
+        });
+    }
+
+    public function test_no_email_without_the_option(): void
+    {
+        Mail::fake();
+        $participant = Participant::forceCreate(['name' => 'Peserta', 'email' => 'peserta@example.com', 'password' => bcrypt('x')]);
+        $this->student->forceFill(['participant_id' => $participant->id])->save();
+
+        $this->actingAs($this->user(UserRole::Admin))
+            ->post("/admin/results/{$this->session->id}/remidi/{$this->student->id}", ['komponen' => ['pg']]);
+
+        Mail::assertNothingSent();
+        $this->assertSame(2, $this->hasil()->attempt);
+    }
+
+    public function test_unsent_sp_number_is_reused(): void
+    {
+        $this->hasil()->update(['sp_distributed_at' => null]);
+
+        $this->actingAs($this->user(UserRole::Admin))
+            ->post("/admin/results/{$this->session->id}/remidi/{$this->student->id}", ['komponen' => ['esai']]);
+
+        $this->assertSame('SP/001', $this->hasil()->sp_number);
+        $this->assertArrayNotHasKey('sp_number', $this->hasil()->remidi_nilai_awal);
     }
 
     public function test_invalid_or_empty_choice_is_rejected(): void

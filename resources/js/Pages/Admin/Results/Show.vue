@@ -395,6 +395,16 @@
                                 {{ k.label }} <span class="text-muted">({{ fmt(nilaiKomponen(detail, k.key)) }})</span>
                             </label>
                         </div>
+                        <div class="form-check mt-2 pt-2 border-top">
+                            <input id="remidi-email" v-model="remidiEmail" class="form-check-input" type="checkbox" :disabled="!detail.email">
+                            <label for="remidi-email" class="form-check-label">
+                                Kirim email pemberitahuan ke peserta
+                                <span class="text-muted d-block">{{ detail.email || 'peserta tidak punya email portal — beri tahu langsung' }}</span>
+                            </label>
+                        </div>
+                        <p v-if="sessionEnded" class="text-danger mb-0 mt-1">
+                            <i class="fa fa-exclamation-triangle me-1"></i>Jam selesai sesi sudah lewat — perpanjang Waktu Selesai di Edit Sesi dulu, supaya peserta bisa mengerjakan dan batas waktunya ikut tertulis di email.
+                        </p>
                         <button type="button" class="btn btn-sm btn-warning mt-2" :disabled="!remidiPilih.length || remidiProcessing" @click="startRemidi(detail)">
                             <i class="fa fa-redo me-1"></i>{{ remidiProcessing ? 'Memproses...' : 'Mulai Remidi' }}
                         </button>
@@ -674,6 +684,8 @@ export default {
         const kelulusan = computed(() => props.scheme?.nilai_kelulusan ?? 70);
         const remidiPilih = ref([]);
         const remidiProcessing = ref(false);
+        const remidiEmail = ref(true);
+        const sessionEnded = computed(() => !!props.exam_session.end_time && new Date(props.exam_session.end_time.replace(' ', 'T')) < new Date());
         const remidiNilaiKeys = [['pg', 'PG'], ['esai', 'Esai'], ['wawancara', 'Wawancara'], ['praktik', 'Praktik']];
         const nilaiKomponen = (row, key) => {
             if (key === 'pg') return row.nilai_pg;
@@ -682,13 +694,16 @@ export default {
             const bagian = key.replace('praktik_', '');
             return row.praktik?.[bagian] ?? (props.praktik_parts.length ? null : row.nilai_praktik);
         };
+        // Nama/email peserta masuk ke HTML SweetAlert — di-escape dengan esc() (didefinisikan di bawah, dipanggil saat klik)
         const startRemidi = (row) => {
             const labels = props.remidi_komponen.filter(k => remidiPilih.value.includes(k.key)).map(k => k.label);
             Swal.fire({
                 title: 'Mulai remidi?',
-                html: `<div class="text-start small"><p><strong>${row.name}</strong> mengulang: <strong>${labels.join(', ')}</strong>.</p>`
-                    + '<p>Jawaban/nilai ujian tersebut <strong>dihapus</strong> dan hasil kembali belum final (verifikasi PK &amp; MS diulang, SP dikirim ulang). '
-                    + 'Nilai ujian lain dipertahankan. Tidak bisa dibatalkan.</p></div>',
+                html: `<div class="text-start small"><p><strong>${esc(row.name)}</strong> mengulang: <strong>${esc(labels.join(', '))}</strong>.</p>`
+                    + '<p>Jawaban/nilai ujian tersebut <strong>dihapus</strong> dan hasil kembali belum final (verifikasi PK &amp; MS diulang; SP baru dikirim setelah finalisasi — bernomor baru bila SP lama sudah terkirim). '
+                    + 'Nilai ujian lain dipertahankan. Tidak bisa dibatalkan.</p>'
+                    + (remidiEmail.value && row.email ? `<p class="mb-0">Email pemberitahuan dikirim ke <strong>${esc(row.email)}</strong>.</p>` : '<p class="mb-0">Tanpa email — beri tahu peserta secara langsung.</p>')
+                    + '</div>',
                 icon: 'warning',
                 showCancelButton: true,
                 confirmButtonText: 'Ya, mulai remidi',
@@ -696,7 +711,7 @@ export default {
             }).then(({ isConfirmed }) => {
                 if (!isConfirmed) return;
                 remidiProcessing.value = true;
-                router.post(`/admin/results/${props.exam_session.id}/remidi/${row.student_id}`, { komponen: remidiPilih.value }, {
+                router.post(`/admin/results/${props.exam_session.id}/remidi/${row.student_id}`, { komponen: remidiPilih.value, kirim_email: remidiEmail.value && !!row.email }, {
                     preserveScroll: true,
                     onError: (errors) => Swal.fire('Gagal', Object.values(errors).join('<br>'), 'error'),
                     onFinish: () => { remidiProcessing.value = false; },
@@ -706,6 +721,7 @@ export default {
 
         const openDetail = (row) => {
             detailId.value = row.student_id;
+            remidiEmail.value = true;
             remidiPilih.value = props.remidi_komponen
                 .filter(k => { const n = nilaiKomponen(row, k.key); return n !== null && n !== undefined && n < kelulusan.value; })
                 .map(k => k.key);
@@ -801,7 +817,7 @@ export default {
             visibleSteps, stateText, stateIcon, stepTooltip, isAbsent, awaitsScore, praktikTooltip, summary, absentCount,
             filter, rowNumber, stageOptions, filteredRows, isFiltered, resetFilter, toggleStepFilter,
             detail, openDetail, closeDetail,
-            kelulusan, remidiPilih, remidiProcessing, remidiNilaiKeys, nilaiKomponen, startRemidi,
+            kelulusan, remidiPilih, remidiProcessing, remidiEmail, sessionEnded, remidiNilaiKeys, nilaiKomponen, startRemidi,
         };
     },
 }
