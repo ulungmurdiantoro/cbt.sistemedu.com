@@ -165,7 +165,11 @@ class StudentController extends Controller
         $student = Student::findOrFail($id);
 
         ParticipantResult::preventLosingNumbers(ParticipantResult::where('student_id', $student->id), 'Peserta ini');
-        \App\Models\AsesorHonorPayment::preventLosingPayments(\App\Models\AsesorAssignment::where('student_id', $student->id), 'Peserta ini');
+        \App\Models\AsesorHonorPayment::preventLosingPayments(
+            \App\Models\AsesorAssignment::where('student_id', $student->id),
+            \App\Models\PkHonorItem::where('student_id', $student->id),
+            'Peserta ini'
+        );
 
         //delete student
         $student->delete();

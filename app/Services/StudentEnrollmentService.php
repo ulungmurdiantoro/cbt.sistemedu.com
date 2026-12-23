@@ -9,6 +9,7 @@ use App\Models\AssessmentApplication;
 use App\Models\ExamGroup;
 use App\Models\ExamSession;
 use App\Models\Grade;
+use App\Models\PkHonorItem;
 use App\Models\Student;
 use App\Models\StudentReissueLog;
 use Illuminate\Support\Facades\DB;
@@ -105,6 +106,12 @@ class StudentEnrollmentService
                         $assignment->update(['student_id' => $newStudent->id]);
                     }
                 }
+
+                // Honor Pengambil Keputusan yang sudah dibayar ikut ke akun baru — kalau tidak, peserta ini
+                // muncul lagi sebagai belum dibayar.
+                PkHonorItem::where('exam_session_id', $application->exam_session_id)
+                    ->where('student_id', $oldStudent->id)
+                    ->update(['student_id' => $newStudent->id]);
 
                 // Buang enrollment (ExamGroup) student lama di sesi ini — sudah
                 // digantikan ExamGroup student baru. Kalau dibiarkan, student lama

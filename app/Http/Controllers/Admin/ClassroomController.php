@@ -131,6 +131,7 @@ class ClassroomController extends Controller
         );
         \App\Models\AsesorHonorPayment::preventLosingPayments(
             \App\Models\AsesorAssignment::whereHas('student', fn ($q) => $q->where('classroom_id', $classroom->id)),
+            \App\Models\PkHonorItem::whereIn('student_id', \App\Models\Student::where('classroom_id', $classroom->id)->select('id')),
             'Peserta skema ini'
         );
 

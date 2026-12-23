@@ -192,7 +192,7 @@
                         <span class="sidebar-icon">
                             <i class="fa fa-wallet me-2"></i>
                         </span>
-                        <span class="sidebar-text">Honor Asesor</span>
+                        <span class="sidebar-text">Honor Asesor &amp; PK</span>
                     </span>
                     </Link>
                 </li>

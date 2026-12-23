@@ -311,17 +311,21 @@ Final sebelum alur ini tidak punya centang Manager Sertifikasi (ditampilkan "—
 
 ---
 
-## Honor Asesor (catatan sudah / belum dibayar)
+## Honor Asesor & PK (catatan sudah / belum dibayar)
 
-Menu admin **Honor Asesor** (`/admin/honor-asesor`, `Admin\AsesorHonorController`, page `Admin/HonorAsesor/Index`): asesor mana yang
-honornya belum dibayar, per sesi. **Hanya catatan** (tidak ada tarif, invoice, atau transfer); peserta tidak terlibat.
-- Dihitung dari `asesor_assignments` oleh `App\Services\AsesorHonorService::rows()`; status bayar melekat **per peserta**
-  (`asesor_assignments.honor_payment_id`, null = belum) → `asesor_honor_payments` (satu baris = satu transfer ke satu asesor, boleh
+Menu admin **Honor Asesor & PK** (`/admin/honor-asesor`, `Admin\AsesorHonorController`, page `Admin/HonorAsesor/Index`): asesor dan
+Pengambil Keputusan mana yang honornya belum dibayar, per sesi (filter `peran=asesor|pk`, `penerima=user_id`). **Hanya catatan** (tidak ada tarif, invoice, atau transfer); peserta tidak terlibat.
+- **Asesor**: dihitung dari `asesor_assignments` oleh `App\Services\AsesorHonorService::rows()`; status bayar melekat **per peserta**
+  (`asesor_assignments.honor_payment_id`, null = belum) → `asesor_honor_payments` (satu baris = satu transfer ke satu orang, boleh
   beberapa sesi; `paid_at`, `nominal` & `catatan` opsional). Peserta yang ditambahkan setelah dibayar muncul sendiri sebagai belum dibayar.
+- **PK**: peserta sesi yang punya PK; penerima = yang mencentang Verifikasi (`manager_verified_by`), bila belum = PK sesi. "Selesai" =
+  sudah diverifikasi PK atau Final. Yang dibayar dicatat di `pk_honor_items` (unik sesi + peserta, menunjuk ke pembayaran yang sama;
+  ikut pindah saat reissue) → tetap atas nama penerimanya walau remidi atau penunjukan PK diganti, jadi PK sesi tidak dikunci.
+  Orang yang asesor sekaligus PK bisa dibayar dalam satu transfer. Manager Sertifikasi tidak dihitung.
 - Yang dihitung hanya peserta terdaftar & aktif yang ikut ujian (mulai PG/Esai/praktik, sudah dinilai wawancara/praktik, atau remidi);
   lainnya tampil "tidak/belum ujian". Kolom Penilaian memakai aturan progres dashboard asesor per peserta (ubah salah satu → samakan);
   sesi < `PROGRESS_FROM_SESSION_ID` = "Sesi lama". Penilaian belum selesai tidak menghalangi tanda bayar (hanya peringatan).
-- `pay()` menolak seluruhnya bila data berubah sejak halaman dibuka (`assignment_ids` harus sama persis). Batalkan = hapus pembayaran
+- `pay()` menolak seluruhnya bila data berubah sejak halaman dibuka (`student_ids` harus sama persis). Batalkan = hapus pembayaran
   (semua sesi di dalamnya kembali belum dibayar).
 - Asesor peserta yang honornya sudah dibayar terkunci (`PenilaianController::saveAssignments` + detail sesi); sesi / peserta / skema / user
   yang punya catatan bayar tidak bisa dihapus (`AsesorHonorPayment::preventLosingPayments`). Data honor tidak ikut ekspor analitik.

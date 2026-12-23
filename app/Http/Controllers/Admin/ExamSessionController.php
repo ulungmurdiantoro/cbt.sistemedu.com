@@ -15,6 +15,7 @@ use App\Models\ExamGroup;
 use App\Models\ExamSession;
 use App\Models\Grade;
 use App\Models\ParticipantResult;
+use App\Models\PkHonorItem;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -251,7 +252,11 @@ class ExamSessionController extends Controller
         $session = ExamSession::findOrFail($id);
 
         ParticipantResult::preventLosingNumbers(ParticipantResult::where('exam_session_id', $session->id), 'Sesi ini');
-        AsesorHonorPayment::preventLosingPayments(AsesorAssignment::where('exam_session_id', $session->id), 'Sesi ini');
+        AsesorHonorPayment::preventLosingPayments(
+            AsesorAssignment::where('exam_session_id', $session->id),
+            PkHonorItem::where('exam_session_id', $session->id),
+            'Sesi ini'
+        );
 
         $session->delete();
 

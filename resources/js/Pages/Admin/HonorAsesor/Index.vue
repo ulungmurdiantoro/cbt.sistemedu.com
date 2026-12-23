@@ -1,6 +1,6 @@
 <template>
     <Head>
-        <title>Honor Asesor - Aplikasi Ujian Online</title>
+        <title>Honor Asesor &amp; PK - Aplikasi Ujian Online</title>
     </Head>
     <div class="container-fluid mb-5 mt-5">
         <div class="row g-3 mb-4">
@@ -21,20 +21,25 @@
             {{ $page.props.session.success }}
         </div>
 
-        <ListToolbar v-model="search" placeholder="cari asesor atau sesi..." @search="apply">
+        <ListToolbar v-model="search" placeholder="cari nama atau sesi..." @search="apply">
             <template #actions>
                 <button class="btn btn-md btn-success border-0 shadow" :disabled="!selectedRows.length" @click="openModal(selectedRows)">
-                    <i class="fa fa-check me-2"></i> Tandai Dibayar<template v-if="selectedRows.length"> ({{ selectedRows.length }} sesi)</template>
+                    <i class="fa fa-check me-2"></i> Tandai Dibayar<template v-if="selectedRows.length"> ({{ selectedRows.length }})</template>
                 </button>
             </template>
             <template #filters>
-                <select v-model="asesor" class="form-select border-0 shadow w-auto filter-asesor" aria-label="Asesor" @change="apply">
-                    <option value="">Semua asesor</option>
-                    <option v-for="a in asesors" :key="a.id" :value="String(a.id)">{{ a.name }}</option>
+                <select v-model="peran" class="form-select border-0 shadow w-auto filter-peran" aria-label="Peran" @change="apply">
+                    <option value="">Semua peran</option>
+                    <option value="asesor">Asesor</option>
+                    <option value="pk">Pengambil Keputusan</option>
+                </select>
+                <select v-model="orang" class="form-select border-0 shadow w-auto filter-orang" aria-label="Penerima" @change="apply">
+                    <option value="">Semua penerima</option>
+                    <option v-for="a in penerima" :key="a.id" :value="String(a.id)">{{ a.name }}</option>
                 </select>
                 <select v-model="status" class="form-select border-0 shadow w-auto" aria-label="Status" @change="apply">
                     <option value="belum">Belum dibayar</option>
-                    <option value="siap">Belum dibayar, penilaian selesai</option>
+                    <option value="siap">Belum dibayar, tugas selesai</option>
                     <option value="dibayar">Sudah dibayar</option>
                     <option value="semua">Semua</option>
                 </select>
@@ -51,10 +56,10 @@
                                     <input type="checkbox" class="form-check-input" aria-label="Pilih semua di halaman ini"
                                         :checked="allSelected" :disabled="!payableRows.length" @change="toggleAll">
                                 </th>
-                                <th class="border-0">Asesor</th>
+                                <th class="border-0">Penerima</th>
                                 <th class="border-0">Sesi</th>
                                 <th class="border-0" style="width:9%">Peserta</th>
-                                <th class="border-0" style="width:12%">Penilaian</th>
+                                <th class="border-0" style="width:12%">Tugas</th>
                                 <th class="border-0" style="width:16%">Status</th>
                                 <th class="border-0 rounded-end" style="width:10%">Aksi</th>
                             </tr>
@@ -63,13 +68,14 @@
                             <tr v-for="(r, i) in rows.data" :key="r.key">
                                 <td class="text-center">
                                     <input v-if="r.status === 'belum'" v-model="selected" type="checkbox" class="form-check-input"
-                                        :value="r.key" :aria-label="`Pilih ${r.asesor}, ${r.sesi}`">
+                                        :value="r.key" :aria-label="`Pilih ${r.nama} (${peranLabel(r.peran)}), ${r.sesi}`">
                                 </td>
                                 <td class="cell-wrap">
-                                    <!-- Nama hanya di baris pertama asesor itu, supaya terbaca sebagai satu kelompok -->
-                                    <template v-if="firstOfAsesor(i)">
-                                        <span class="fw-bolder">{{ r.asesor }}</span>
-                                        <div v-if="totals[r.asesor_id]" class="small text-muted">{{ totals[r.asesor_id] }} peserta belum dibayar</div>
+                                    <!-- Nama hanya di baris pertama orang & peran itu, supaya terbaca sebagai satu kelompok -->
+                                    <template v-if="firstOfGroup(i)">
+                                        <span class="fw-bolder">{{ r.nama }}</span>
+                                        <div class="my-1"><StatusBadge :tone="r.peran === 'pk' ? 'accent' : 'neutral'" :label="peranLabel(r.peran)" /></div>
+                                        <div v-if="totals[`${r.peran}-${r.user_id}`]" class="small text-muted">{{ totals[`${r.peran}-${r.user_id}`] }} peserta belum dibayar</div>
                                     </template>
                                 </td>
                                 <td class="cell-wrap">
@@ -84,13 +90,13 @@
                                     <span v-if="!r.jumlah" class="text-muted">—</span>
                                     <StatusBadge v-else-if="r.sesi_lama && r.selesai >= r.jumlah" tone="neutral" label="Sesi lama"
                                         title="Penilaian sesi ini belum dilacak per peserta di CBT" />
-                                    <StatusBadge v-else :tone="r.selesai >= r.jumlah ? 'success' : 'secondary'" :label="`${r.selesai}/${r.jumlah} selesai`" />
+                                    <StatusBadge v-else :tone="r.selesai >= r.jumlah ? 'success' : 'secondary'" :label="`${r.selesai}/${r.jumlah} ${r.peran === 'pk' ? 'diverifikasi' : 'dinilai'}`" />
                                 </td>
                                 <td class="text-center">
                                     <template v-if="r.payment">
                                         <StatusBadge tone="success" :label="`Dibayar ${fmtDate(r.payment.paid_at)}`" />
                                         <div v-if="r.payment.nominal !== null" class="small text-muted num">
-                                            {{ rupiah(r.payment.nominal) }}<template v-if="r.payment.jumlah_sesi > 1"> untuk {{ r.payment.jumlah_sesi }} sesi</template>
+                                            {{ rupiah(r.payment.nominal) }}<template v-if="r.payment.jumlah_baris > 1"> untuk {{ r.payment.jumlah_baris }} baris</template>
                                         </div>
                                         <div v-if="r.payment.catatan" class="small text-muted text-wrap">{{ r.payment.catatan }}</div>
                                         <div v-if="r.payment.oleh" class="small text-muted">oleh {{ r.payment.oleh }}</div>
@@ -111,7 +117,7 @@
                                 <td colspan="7" class="text-center text-muted py-5">
                                     <i class="fa fa-wallet fa-2x d-block mb-2 text-gray-300"></i>
                                     <strong class="d-block">{{ emptyTitle }}</strong>
-                                    <span class="small">Daftar ini terisi dari penugasan asesor di detail sesi, setelah pesertanya mulai ujian.</span>
+                                    <span class="small">Daftar ini terisi dari asesor dan Pengambil Keputusan yang ditunjuk di detail sesi, setelah pesertanya mulai ujian.</span>
                                 </td>
                             </tr>
                         </tbody>
@@ -131,12 +137,12 @@
                     </div>
                     <div class="modal-body">
                         <ul class="list-unstyled small mb-3">
-                            <li v-for="g in modalGroups" :key="g.asesor_id" class="mb-1">
-                                <span class="fw-bolder">{{ g.asesor }}</span>: {{ g.peserta }} peserta, {{ g.sesi }} sesi
+                            <li v-for="g in modalGroups" :key="g.key" class="mb-1">
+                                <span class="fw-bolder">{{ g.nama }}</span> ({{ peranLabel(g.peran) }}): {{ g.peserta }} peserta, {{ g.sesi }} sesi
                             </li>
                         </ul>
                         <div v-if="modalUnfinished" class="alert alert-warning small">
-                            Penilaian {{ modalUnfinished }} peserta belum selesai. Mereka tetap ikut ditandai dibayar.
+                            {{ modalUnfinished }} peserta belum selesai dinilai atau diverifikasi. Mereka tetap ikut ditandai dibayar.
                         </div>
                         <div v-if="modalErrors.length" class="alert alert-danger small">
                             <div v-for="e in modalErrors" :key="e">{{ e }}</div>
@@ -145,7 +151,7 @@
                             <label class="form-label" for="honor-tanggal">Tanggal bayar</label>
                             <input id="honor-tanggal" ref="tanggal" v-model="modal.paid_at" type="date" class="form-control" required>
                         </div>
-                        <div v-if="modalGroups.length === 1" class="mb-3">
+                        <div v-if="modalUsers === 1" class="mb-3">
                             <label class="form-label" for="honor-nominal">Nominal total <span class="text-muted">(boleh kosong)</span></label>
                             <div class="input-group">
                                 <span class="input-group-text">Rp</span>
@@ -153,7 +159,7 @@
                                     @input="onNominal">
                             </div>
                         </div>
-                        <p v-else class="small text-muted">Nominal bisa diisi bila yang ditandai hanya satu asesor.</p>
+                        <p v-else class="small text-muted">Nominal bisa diisi bila yang ditandai hanya satu orang.</p>
                         <div>
                             <label class="form-label" for="honor-catatan">Catatan <span class="text-muted">(boleh kosong)</span></label>
                             <input id="honor-catatan" v-model="modal.catatan" type="text" maxlength="500" class="form-control" placeholder="mis. nomor referensi transfer">
@@ -185,15 +191,16 @@ export default {
     props: {
         rows:    Object,
         summary: Object,
-        totals:  Object,   // { asesor_id: jumlah peserta belum dibayar }
-        asesors: Array,
-        filters: Object,
+        totals:   Object,   // { "peran-user_id": jumlah peserta belum dibayar }
+        penerima: Array,
+        filters:  Object,
     },
 
     data() {
         return {
             search:   this.filters?.q ?? '',
-            asesor:   String(this.filters?.asesor ?? ''),
+            orang:    String(this.filters?.penerima ?? ''),
+            peran:    this.filters?.peran ?? '',
             status:   this.filters?.status ?? 'belum',
             selected: [],
             saving:   false,
@@ -205,10 +212,10 @@ export default {
     computed: {
         cards() {
             return [
-                { label: 'Asesor belum dibayar',  value: this.summary.asesor,  icon: 'fa-user-tie',       color: 'text-danger' },
-                { label: 'Peserta belum dibayar', value: this.summary.peserta, icon: 'fa-users',          color: 'text-primary' },
-                { label: 'Di antaranya selesai dinilai', value: this.summary.siap, icon: 'fa-clipboard-check', color: 'text-success' },
-                { label: 'Sesi belum lunas',      value: this.summary.sesi,    icon: 'fa-stopwatch',      color: 'text-warning' },
+                { label: 'Asesor belum dibayar',       value: this.summary.asesor, icon: 'fa-user-tie',        color: 'text-danger' },
+                { label: 'PK belum dibayar',           value: this.summary.pk,     icon: 'fa-gavel',           color: 'text-primary' },
+                { label: 'Sesi belum lunas',           value: this.summary.sesi,   icon: 'fa-stopwatch',       color: 'text-warning' },
+                { label: 'Honor yang tugasnya selesai', value: this.summary.siap,  icon: 'fa-clipboard-check', color: 'text-success' },
             ];
         },
         payableRows() {
@@ -223,11 +230,16 @@ export default {
         modalGroups() {
             const groups = {};
             this.modal.rows.forEach(r => {
-                const g = groups[r.asesor_id] ??= { asesor_id: r.asesor_id, asesor: r.asesor, peserta: 0, sesi: 0 };
+                const key = `${r.peran}-${r.user_id}`;
+                const g = groups[key] ??= { key, nama: r.nama, peran: r.peran, peserta: 0, sesi: 0 };
                 g.peserta += r.jumlah;
                 g.sesi    += 1;
             });
             return Object.values(groups);
+        },
+        // Asesor yang juga PK = satu orang, jadi nominalnya tetap bisa diisi
+        modalUsers() {
+            return new Set(this.modal.rows.map(r => r.user_id)).size;
         },
         modalUnfinished() {
             return this.modal.rows.reduce((n, r) => n + r.jumlah - r.selesai, 0);
@@ -236,12 +248,12 @@ export default {
             return this.modal.nominal === null ? '' : this.modal.nominal.toLocaleString('id-ID');
         },
         emptyTitle() {
-            if (this.filters?.q || this.filters?.asesor) return 'Tidak ada yang cocok dengan pencarian';
+            if (this.filters?.q || this.filters?.penerima || this.filters?.peran) return 'Tidak ada yang cocok dengan pencarian';
             return {
-                belum:   'Semua honor asesor sudah dibayar',
+                belum:   'Semua honor sudah dibayar',
                 siap:    'Tidak ada honor yang siap dibayar',
                 dibayar: 'Belum ada honor yang ditandai dibayar',
-            }[this.filters?.status] ?? 'Belum ada penugasan asesor';
+            }[this.filters?.status] ?? 'Belum ada asesor atau PK yang ditunjuk';
         },
     },
 
@@ -254,10 +266,14 @@ export default {
 
     methods: {
         apply() {
-            router.get('/admin/honor-asesor', { q: this.search, asesor: this.asesor, status: this.status }, { preserveState: true });
+            router.get('/admin/honor-asesor', { q: this.search, peran: this.peran, penerima: this.orang, status: this.status }, { preserveState: true });
         },
-        firstOfAsesor(i) {
-            return this.filters.status === 'dibayar' || i === 0 || this.rows.data[i - 1].asesor_id !== this.rows.data[i].asesor_id;
+        firstOfGroup(i) {
+            const [prev, row] = [this.rows.data[i - 1], this.rows.data[i]];
+            return this.filters.status === 'dibayar' || !prev || prev.user_id !== row.user_id || prev.peran !== row.peran;
+        },
+        peranLabel(p) {
+            return p === 'pk' ? 'Pengambil Keputusan' : 'Asesor';
         },
         toggleAll(e) {
             this.selected = e.target.checked ? this.payableRows.map(r => r.key) : [];
@@ -283,9 +299,9 @@ export default {
         submit() {
             this.saving = true;
             router.post('/admin/honor-asesor', {
-                rows:    this.modal.rows.map(r => ({ asesor_id: r.asesor_id, sesi_id: r.sesi_id, assignment_ids: r.assignment_ids })),
+                rows:    this.modal.rows.map(r => ({ peran: r.peran, user_id: r.user_id, sesi_id: r.sesi_id, student_ids: r.student_ids })),
                 paid_at: this.modal.paid_at,
-                nominal: this.modalGroups.length === 1 ? this.modal.nominal : null,
+                nominal: this.modalUsers === 1 ? this.modal.nominal : null,
                 catatan: this.modal.catatan || null,
             }, {
                 preserveScroll: true,
@@ -296,12 +312,12 @@ export default {
             });
         },
         cancel(r) {
-            const sesi = r.payment.jumlah_sesi > 1
-                ? ` Pembayaran ini mencakup ${r.payment.jumlah_sesi} sesi, semuanya ikut dibatalkan.`
+            const lain = r.payment.jumlah_baris > 1
+                ? ` Pembayaran ini mencakup ${r.payment.jumlah_baris} baris, semuanya ikut dibatalkan.`
                 : '';
             Swal.fire({
                 title: 'Batalkan tanda bayar?',
-                text: `Honor ${r.asesor} kembali ke daftar belum dibayar.${sesi} Tanggal, nominal, dan catatannya dihapus.`,
+                text: `Honor ${r.nama} kembali ke daftar belum dibayar.${lain} Tanggal, nominal, dan catatannya dihapus.`,
                 icon: 'warning',
                 showCancelButton: true,
                 confirmButtonColor: '#d33',
@@ -326,7 +342,11 @@ export default {
 </script>
 
 <style scoped>
-.filter-asesor {
+/* Volt memangkas lebar otomatis; "Pengambil Keputusan" tertutup panah */
+.filter-peran {
+    min-width: 215px;
+}
+.filter-orang {
     max-width: 240px;
 }
 </style>

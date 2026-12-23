@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\ValidationException;
 
-/** Satu kali pembayaran honor ke satu asesor (boleh mencakup beberapa sesi). */
+/** Satu kali pembayaran honor ke satu orang: sebagai asesor dan/atau Pengambil Keputusan, boleh beberapa sesi. */
 class AsesorHonorPayment extends Model
 {
     protected $fillable = ['user_id', 'paid_at', 'nominal', 'catatan', 'created_by'];
@@ -31,14 +31,20 @@ class AsesorHonorPayment extends Model
         return $this->hasMany(AsesorAssignment::class, 'honor_payment_id');
     }
 
-    /** Tolak penghapusan yang lewat cascade FK ikut menghapus catatan honor yang sudah dibayar. */
-    public static function preventLosingPayments(Builder $assignments, string $subject): void
+    /** Peserta yang honor Pengambil Keputusan-nya dibayar lewat pembayaran ini. */
+    public function pkItems()
     {
-        $count = $assignments->whereNotNull('honor_payment_id')->count();
+        return $this->hasMany(PkHonorItem::class, 'honor_payment_id');
+    }
+
+    /** Tolak penghapusan yang lewat cascade FK ikut menghapus catatan honor yang sudah dibayar. */
+    public static function preventLosingPayments(Builder $assignments, Builder $pkItems, string $subject): void
+    {
+        $count = $assignments->whereNotNull('honor_payment_id')->count() + $pkItems->count();
 
         if ($count > 0) {
             throw ValidationException::withMessages([
-                'delete' => "{$subject} punya catatan honor asesor yang sudah dibayar ({$count} peserta), jadi tidak bisa dihapus. Batalkan dulu tanda bayarnya di menu Honor Asesor.",
+                'delete' => "{$subject} punya catatan honor yang sudah dibayar ({$count} peserta), jadi tidak bisa dihapus. Batalkan dulu tanda bayarnya di menu Honor Asesor & PK.",
             ]);
         }
     }

@@ -10,6 +10,8 @@ use App\Models\ExamGroup;
 use App\Models\ExamSession;
 use App\Models\Grade;
 use App\Models\InterviewAssessment;
+use App\Models\ParticipantResult;
+use App\Models\PkHonorItem;
 use App\Models\Student;
 use App\Models\User;
 use App\Models\UserRoleAssignment;
@@ -74,7 +76,7 @@ class HonorAsesorTest extends TestCase
     private function pay($rows, array $extra = [])
     {
         return $this->actingAs($this->admin)->from('/admin/honor-asesor')->post('/admin/honor-asesor', $extra + [
-            'rows'    => collect($rows)->map(fn ($r) => collect($r)->only('asesor_id', 'sesi_id', 'assignment_ids')->all())->all(),
+            'rows'    => collect($rows)->map(fn ($r) => collect($r)->only('peran', 'user_id', 'sesi_id', 'student_ids')->all())->all(),
             'paid_at' => now()->toDateString(),
         ]);
     }
@@ -90,12 +92,13 @@ class HonorAsesorTest extends TestCase
         $this->actingAs($this->admin)->get('/admin/honor-asesor')->assertInertia(fn (Assert $page) => $page
             ->component('Admin/HonorAsesor/Index')
             ->has('rows.data', 1)
-            ->where('rows.data.0.asesor', 'Budi')
+            ->where('rows.data.0.nama', 'Budi')
+            ->where('rows.data.0.peran', 'asesor')
             ->where('rows.data.0.jumlah', 2)
             ->where('rows.data.0.belum_ujian', 1)
             ->where('summary.asesor', 1)
-            ->where('summary.peserta', 2)
-            ->where("totals.{$this->budi->id}", 2));
+            ->where('summary.pk', 0)
+            ->where("totals.asesor-{$this->budi->id}", 2));
     }
 
     public function test_session_without_any_exam_activity_is_only_in_semua(): void
@@ -148,13 +151,13 @@ class HonorAsesorTest extends TestCase
         $payment = AsesorHonorPayment::sole();                       // satu transfer untuk dua sesi
         $this->assertSame([1500000, $this->budi->id, $this->admin->id], [$payment->nominal, $payment->user_id, $payment->created_by]);
         $this->assertCount(0, $this->rows('belum'));
-        $this->assertSame([2, 2], $this->rows('dibayar')->pluck('payment.jumlah_sesi')->all());
+        $this->assertSame([2, 2], $this->rows('dibayar')->pluck('payment.jumlah_baris')->all());
 
         // Peserta tambahan setelah dibayar → hanya dia yang belum dibayar
         $late = $this->assign($this->budi);
         $row  = $this->rows('belum')->sole();
         $this->assertSame(1, $row['jumlah']);
-        $this->assertSame([AsesorAssignment::where('student_id', $late->id)->value('id')], $row['assignment_ids']);
+        $this->assertSame([$late->id], $row['student_ids']);
 
         $this->actingAs($this->admin)->delete("/admin/honor-asesor/{$payment->id}")->assertSessionHasNoErrors();
         $this->assertSame(0, AsesorHonorPayment::count());
@@ -224,6 +227,87 @@ class HonorAsesorTest extends TestCase
             $this->actingAs($this->admin)->delete("/admin/{$path}")->assertSessionHasErrors('delete');
         }
         $this->assertSame(1, AsesorAssignment::whereNotNull('honor_payment_id')->count());
+    }
+
+    /** Peserta yang ikut ujian di sesi, tanpa asesor; $verifiedBy = PK yang mencentang Verifikasi. */
+    private function pesertaPk(?User $verifiedBy = null): Student
+    {
+        $student = $this->makeStudent($this->exam->classroom);
+        $this->enroll($student, $this->exam, $this->session);
+        Grade::where('student_id', $student->id)->update(['start_time' => now()]);
+        ParticipantResult::create([
+            'exam_session_id'     => $this->session->id,
+            'student_id'          => $student->id,
+            'manager_verified_at' => $verifiedBy ? now() : null,
+            'manager_verified_by' => $verifiedBy?->id,
+        ]);
+
+        return $student;
+    }
+
+    public function test_pk_unpaid_counts_verified_participants_of_the_session(): void
+    {
+        $pk = $this->user('Citra', UserRole::ManagerSertifikasi);
+        $this->pesertaPk();
+        $this->assertCount(0, $this->rows('belum'));                 // sesi tanpa PK → tidak ada penerima
+
+        $this->session->update(['pengambil_keputusan_id' => $pk->id]);
+        $this->pesertaPk($pk);
+
+        $row = $this->rows('belum')->sole();
+        $this->assertSame(['pk', $pk->id, 2, 1], [$row['peran'], $row['user_id'], $row['jumlah'], $row['selesai']]);
+
+        $this->actingAs($this->admin)->get('/admin/honor-asesor?peran=pk')->assertInertia(fn (Assert $p) => $p
+            ->has('rows.data', 1)->where('summary.pk', 1)->where('summary.asesor', 0));
+        $this->actingAs($this->admin)->get('/admin/honor-asesor?peran=asesor')->assertInertia(fn (Assert $p) => $p->has('rows.data', 0));
+    }
+
+    public function test_paid_pk_honor_survives_remidi_and_changed_appointment(): void
+    {
+        $lama = $this->user('PK Lama', UserRole::ManagerSertifikasi);
+        $baru = $this->user('PK Baru', UserRole::ManagerSertifikasi);
+        $this->session->update(['pengambil_keputusan_id' => $lama->id]);
+        $student = $this->pesertaPk($lama);
+        $this->pay($this->rows('belum'))->assertSessionHasNoErrors();
+
+        // Remidi melepas centang PK, lalu penunjukan diganti dan ada peserta baru
+        ParticipantResult::where('student_id', $student->id)->update(['manager_verified_at' => null, 'manager_verified_by' => null]);
+        $this->session->update(['pengambil_keputusan_id' => $baru->id]);
+        $new = $this->pesertaPk();
+
+        $this->assertSame([$lama->id, [$student->id]], [$this->rows('dibayar')->sole()['user_id'], $this->rows('dibayar')->sole()['student_ids']]);
+        $this->assertSame([$baru->id, [$new->id]], [$this->rows('belum')->sole()['user_id'], $this->rows('belum')->sole()['student_ids']]);
+    }
+
+    public function test_one_transfer_can_cover_asesor_and_pk_of_the_same_person(): void
+    {
+        $this->session->update(['pengambil_keputusan_id' => $this->budi->id]);
+        $this->assign($this->budi);
+
+        $rows = $this->rows('belum');
+        $this->assertSame(['asesor', 'pk'], $rows->pluck('peran')->sort()->values()->all());
+        $this->pay($rows, ['nominal' => 900000])->assertSessionHasNoErrors();
+
+        $payment = AsesorHonorPayment::sole();
+        $this->assertSame(1, PkHonorItem::count());
+        $this->assertCount(0, $this->rows('belum'));
+        $this->pay($rows)->assertSessionHasErrors('rows');           // tidak bisa dibayar dua kali
+
+        $this->actingAs($this->admin)->delete("/admin/honor-asesor/{$payment->id}");
+        $this->assertSame(0, PkHonorItem::count());
+        $this->assertCount(2, $this->rows('belum'));
+    }
+
+    public function test_paid_pk_honor_blocks_deletion(): void
+    {
+        $pk = $this->user('Citra', UserRole::ManagerSertifikasi);
+        $this->session->update(['pengambil_keputusan_id' => $pk->id]);
+        $student = $this->pesertaPk($pk);
+        $this->pay($this->rows('belum'));
+
+        foreach (["exam_sessions/{$this->session->id}", "students/{$student->id}", "users/{$pk->id}", "classrooms/{$this->exam->classroom_id}"] as $path) {
+            $this->actingAs($this->admin)->delete("/admin/{$path}")->assertSessionHasErrors('delete');
+        }
     }
 
     public function test_only_admin_can_open_and_mark(): void

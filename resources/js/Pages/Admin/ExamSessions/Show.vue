@@ -137,7 +137,7 @@
                                             <!-- Honor sudah dibayar → asesor dikunci (server juga menolak) -->
                                             <div v-if="students[i].honor_paid">
                                                 <span class="fw-bolder">{{ asesorName(students[i].asesor_id) }}</span>
-                                                <Link :href="`/admin/honor-asesor?status=dibayar&asesor=${students[i].asesor_id}`" class="d-block small text-muted">
+                                                <Link :href="`/admin/honor-asesor?status=dibayar&peran=asesor&penerima=${students[i].asesor_id}`" class="d-block small text-muted">
                                                     <i class="fa fa-lock me-1"></i>Honor sudah dibayar
                                                 </Link>
                                             </div>

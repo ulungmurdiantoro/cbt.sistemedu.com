@@ -49,7 +49,7 @@ class PenilaianController extends Controller
             if ($locked->isNotEmpty()) {
                 throw ValidationException::withMessages([
                     'assignments' => 'Penugasan belum disimpan. Asesor peserta berikut tidak bisa diganti karena honornya sudah dibayar: '
-                        . $locked->implode(', ') . '. Batalkan dulu tanda bayarnya di menu Honor Asesor.',
+                        . $locked->implode(', ') . '. Batalkan dulu tanda bayarnya di menu Honor Asesor & PK.',
                 ]);
             }
 

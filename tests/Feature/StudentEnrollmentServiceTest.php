@@ -73,6 +73,7 @@ class StudentEnrollmentServiceTest extends TestCase
 
         $asesor = User::forceCreate(['users_code' => 'A1', 'name' => 'A', 'email' => 'a@example.com', 'password' => 'x']);
         AsesorAssignment::forceCreate(['user_id' => $asesor->id, 'exam_session_id' => $app->exam_session_id, 'student_id' => $old->id]);
+        $honorPk = \App\Models\PkHonorItem::create(['honor_payment_id' => 1, 'exam_session_id' => $app->exam_session_id, 'student_id' => $old->id]);
 
         $new = $this->service->reissue($app->fresh(), 'kartu hilang', $asesor->id);
 
@@ -81,6 +82,7 @@ class StudentEnrollmentServiceTest extends TestCase
         $this->assertSame($new->id, $app->fresh()->student_id);
         $this->assertSame(0, ExamGroup::where('student_id', $old->id)->count());
         $this->assertSame($new->id, AsesorAssignment::first()->student_id);
+        $this->assertSame($new->id, $honorPk->fresh()->student_id);
     }
 
     /** Kode Batch sesi dibetulkan (07 → 007): nomor baru & reissue memakai batch sesi, nomor lama disamakan lewat perintah. */
