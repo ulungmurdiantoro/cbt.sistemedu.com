@@ -19,6 +19,11 @@ Route::prefix('admin')->group(function () {
         Route::get('/materai', [\App\Http\Controllers\Admin\MateraiLogController::class, 'index'])->name('admin.materai.index');
         Route::get('/materai/saldo', [\App\Http\Controllers\Admin\MateraiLogController::class, 'saldo'])->name('admin.materai.saldo');
 
+        // Honor Asesor — catatan sudah/belum dibayar per asesor & sesi
+        Route::get('/honor-asesor',              [\App\Http\Controllers\Admin\AsesorHonorController::class, 'index'])->name('admin.honor_asesor.index');
+        Route::post('/honor-asesor',             [\App\Http\Controllers\Admin\AsesorHonorController::class, 'store'])->name('admin.honor_asesor.store');
+        Route::delete('/honor-asesor/{payment}', [\App\Http\Controllers\Admin\AsesorHonorController::class, 'destroy'])->name('admin.honor_asesor.destroy');
+
         Route::resource('/lessons',   \App\Http\Controllers\Admin\LessonController::class,   ['as' => 'admin']);
         Route::resource('/classrooms', \App\Http\Controllers\Admin\ClassroomController::class, ['as' => 'admin']);
 

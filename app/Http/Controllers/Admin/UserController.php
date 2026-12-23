@@ -102,6 +102,7 @@ class UserController extends Controller
     public function destroy(User $user)
     {
         abort_if($user->id === auth()->id(), 403, 'Tidak dapat menghapus akun sendiri.');
+        \App\Models\AsesorHonorPayment::preventLosingPayments(\App\Models\AsesorAssignment::where('user_id', $user->id), 'User ini');
         $user->delete();
 
         return back()->with('success', 'User berhasil dihapus.');

@@ -18,7 +18,7 @@
                     {{ $page.props.session.success }}
                 </div>
                 <div v-if="Object.keys(errors ?? {}).some(k => k !== 'pengambil_keputusan_id')" class="alert alert-danger border-0 shadow mb-3">
-                    Penugasan gagal disimpan. Muat ulang halaman lalu coba lagi.
+                    {{ errors.assignments ?? 'Penugasan gagal disimpan. Muat ulang halaman lalu coba lagi.' }}
                 </div>
 
                 <!-- Detail sesi -->
@@ -134,7 +134,14 @@
                                             <span v-else class="small text-muted" title="Peserta di-enroll manual, tanpa permohonan di sesi ini">— enroll manual</span>
                                         </td>
                                         <td>
-                                            <SearchSelect v-model="row.user_id" :options="asesorOptions"
+                                            <!-- Honor sudah dibayar → asesor dikunci (server juga menolak) -->
+                                            <div v-if="students[i].honor_paid">
+                                                <span class="fw-bolder">{{ asesorName(students[i].asesor_id) }}</span>
+                                                <Link :href="`/admin/honor-asesor?status=dibayar&asesor=${students[i].asesor_id}`" class="d-block small text-muted">
+                                                    <i class="fa fa-lock me-1"></i>Honor sudah dibayar
+                                                </Link>
+                                            </div>
+                                            <SearchSelect v-else v-model="row.user_id" :options="asesorOptions"
                                                 empty-label="— Belum ditugaskan —" search-placeholder="Ketik nama asesor..." />
                                             <a v-if="students[i].asesor_id && students[i].fr_ak05_ready"
                                                 :href="`/dokumen/laporan-asesmen/${exam_session.id}/${students[i].asesor_id}/download`"
@@ -198,7 +205,7 @@ export default {
     props: {
         errors:         Object,
         exam_session:   Object,
-        // [{ id, no_participant, name, application_id, application_status, asesor_id }]
+        // [{ id, no_participant, name, application_id, application_status, asesor_id, honor_paid }]
         students:       Array,
         inactive_count: Number,
         asesors:        Array,
@@ -277,6 +284,11 @@ export default {
     methods: {
         buildForm() {
             return this.students.map(s => ({ student_id: s.id, user_id: s.asesor_id ?? null }));
+        },
+
+        // User yang role asesornya sudah dicabut tidak ada di daftar pilihan
+        asesorName(id) {
+            return this.asesors.find(a => a.id === id)?.name ?? 'Asesor (tidak aktif)';
         },
 
         onBeforeUnload(event) {

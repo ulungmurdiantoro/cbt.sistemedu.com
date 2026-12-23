@@ -25,6 +25,12 @@ class AsesorAssignment extends Model
         return $this->belongsTo(ExamSession::class);
     }
 
+    /** Pembayaran honor untuk peserta ini (null = belum dibayar). */
+    public function honorPayment()
+    {
+        return $this->belongsTo(AsesorHonorPayment::class, 'honor_payment_id');
+    }
+
     public function student()
     {
         return $this->belongsTo(Student::class);

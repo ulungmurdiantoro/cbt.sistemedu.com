@@ -129,6 +129,10 @@ class ClassroomController extends Controller
             ParticipantResult::whereHas('student', fn ($q) => $q->where('classroom_id', $classroom->id)),
             'Peserta skema ini'
         );
+        \App\Models\AsesorHonorPayment::preventLosingPayments(
+            \App\Models\AsesorAssignment::whereHas('student', fn ($q) => $q->where('classroom_id', $classroom->id)),
+            'Peserta skema ini'
+        );
 
         //delete classroom
         $classroom->delete();

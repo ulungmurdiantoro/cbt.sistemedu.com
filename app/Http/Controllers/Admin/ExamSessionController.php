@@ -7,6 +7,7 @@ use App\Http\Requests\StoreExamSessionRequest;
 use App\Http\Requests\UpdateExamSessionRequest;
 use App\Models\AsesmenReport;
 use App\Models\AsesorAssignment;
+use App\Models\AsesorHonorPayment;
 use App\Models\AssessmentApplication;
 use App\Models\Exam;
 use App\Models\Student;
@@ -92,7 +93,8 @@ class ExamSessionController extends Controller
             ->keyBy('student_id');
 
         $assignments = AsesorAssignment::where('exam_session_id', $exam_session->id)
-            ->pluck('user_id', 'student_id');
+            ->get(['user_id', 'student_id', 'honor_payment_id'])
+            ->keyBy('student_id');
 
         // Asesor yang sudah menyimpan Laporan Asesmen (FR.AK.05) — tautan unduh hanya untuk mereka
         $reportedAsesorIds = AsesmenReport::where('exam_session_id', $exam_session->id)->pluck('user_id')->flip();
@@ -105,8 +107,10 @@ class ExamSessionController extends Controller
                 'name'               => $s->name,
                 'application_id'     => $applications->get($s->id)?->id,
                 'application_status' => $applications->get($s->id)?->status,
-                'asesor_id'          => $assignments->get($s->id),
-                'fr_ak05_ready'      => $assignments->has($s->id) && $reportedAsesorIds->has($assignments->get($s->id)),
+                'asesor_id'          => $assignments->get($s->id)?->user_id,
+                // Honor sudah dibayar → asesornya tidak bisa diganti (PenilaianController::saveAssignments)
+                'honor_paid'         => (bool) $assignments->get($s->id)?->honor_payment_id,
+                'fr_ak05_ready'      => $assignments->has($s->id) && $reportedAsesorIds->has($assignments->get($s->id)->user_id),
             ]),
             'inactive_count' => $enrolledIds->count() - $activeIds->count(),
             // Hanya id + nama — asesor bisa ratusan, cukup untuk pilihan yang bisa dicari.
@@ -247,6 +251,7 @@ class ExamSessionController extends Controller
         $session = ExamSession::findOrFail($id);
 
         ParticipantResult::preventLosingNumbers(ParticipantResult::where('exam_session_id', $session->id), 'Sesi ini');
+        AsesorHonorPayment::preventLosingPayments(AsesorAssignment::where('exam_session_id', $session->id), 'Sesi ini');
 
         $session->delete();
 

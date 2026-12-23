@@ -186,6 +186,17 @@
                     </Link>
                 </li>
 
+                <li class="nav-item" :class="{ 'active': $page.url.startsWith('/admin/honor-asesor') }">
+                    <Link href="/admin/honor-asesor" class="nav-link d-flex justify-content-between">
+                    <span>
+                        <span class="sidebar-icon">
+                            <i class="fa fa-wallet me-2"></i>
+                        </span>
+                        <span class="sidebar-text">Honor Asesor</span>
+                    </span>
+                    </Link>
+                </li>
+
 
                 <li role="separator" class="dropdown-divider mt-2 mb-2 border-gray-700"></li>
 

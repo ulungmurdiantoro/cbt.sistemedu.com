@@ -113,7 +113,9 @@ export default {
                 cancelButtonText: 'Batal',
             }).then((result) => {
                 if (result.isConfirmed) {
-                    router.delete(`/admin/users/${user.id}`);
+                    router.delete(`/admin/users/${user.id}`, {
+                        onError: (e) => Swal.fire({ title: 'Tidak bisa dihapus', text: e.delete ?? 'Gagal menghapus user.', icon: 'error' }),
+                    });
                 }
             });
         };
